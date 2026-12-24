@@ -52,6 +52,7 @@ button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gra
 .tab{display:none}#tabHome{display:block}
 #pic{width:110px;height:110px;border-radius:50%;border:2px solid #f6d47c;object-fit:cover;background:rgba(0,0,0,.3)}
 #pName{font-size:24px;font-family:Georgia,serif;color:#fff3d6}#pServ{color:#f6d47c;margin-top:4px}
+#leadPop{display:none;position:fixed;left:14px;right:14px;top:14px;z-index:999;background:#fff3d6;color:#2a1605;border-radius:18px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.5);text-align:left}
 </style>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyAm-6R85DjHjSdTXUcQQ4F1Pth5WCOLPBw",authDomain:"quiq-partner.firebaseapp.com",projectId:"quiq-partner",storageBucket:"quiq-partner.firebasestorage.app",messagingSenderId:"661870531462",appId:"1:661870531462:web:a927a9afce40fb65581207"});
@@ -67,7 +68,8 @@ $('otpText').innerText='Checking...';
 try{var doc=await db.collection('partners').doc(myMobile).get();
 if(!doc.exists){$('otpText').innerText='Account nahi hai, pehle New User se banao';return;}
 me=doc.data();
-if(me.status!=='approved'){$('otpBox').style.display='none';$('waitBox').style.display='block';return;}
+if(me.status!=='approved'){$('otpBox').style.display='none';$('loginBox').style.display='none';$('waitBox').style.display='block';return;}
+localStorage.setItem('q_login_mobile',myMobile);
 cats=me.services||[];work=me.work||0;comm=Math.round(work*.1);
 paid=(me.security||0)>0;lead=(me.leadDep||0)-(me.leadsUsed||0)*300;
 if(!paid&&lead<=0)lead=1500;
@@ -75,9 +77,10 @@ $('welcome').innerText='Welcome, '+me.name;$('pName').innerText=me.name;
 $('pMobile').innerText=me.mobile;$('pCity').innerText=me.city;
 $('myServ').innerText=cats.join(', ');$('pServ').innerText=cats.join(', ');
 var p=localStorage.getItem('q_pic_'+myMobile);if(p)setPic(p);
-$('otpBox').style.display='none';upd();earn();
+$('otpBox').style.display='none';$('loginBox').style.display='none';upd();earn();
 $('homeBox').style.display='block';$('nav').style.display='flex';
 listenLeads();
+if(localStorage.getItem('q_online')==='1'&&!online)toggleOnline();else orders();
 db.collection('partners').doc(myMobile).onSnapshot(function(d){if(!d.exists)return;me=d.data();
 work=me.work||0;comm=Math.round(work*.1);paid=(me.security||0)>0;
 lead=(me.leadDep||0)-(me.leadsUsed||0)*300;if(!paid&&lead<=0)lead=1500;upd();earn();});
@@ -86,7 +89,7 @@ function listenLeads(){db.collection('leads').where('vendorMobile','==',myMobile
 allLeads=[];s.forEach(function(d){var x=d.data();x.id=d.id;allLeads.push(x);});
 allLeads.sort(function(a,b){return (b.created||0)-(a.created||0);});
 jobs=allLeads.filter(function(x){return x.status!=='sent';});
-orders();renderJobs();});}
+orders();renderJobs();checkLeadPop();});}
 function setPic(src){$('pic').src=src;$('pic').onclick=null;$('picText').innerText='Profile photo locked';}
 function uploadPic(inp){if(!inp.files[0])return;if(localStorage.getItem('q_pic_'+myMobile))return;
 var r=new FileReader();r.onload=function(e){var im=new Image();im.onload=function(){
@@ -139,14 +142,18 @@ await db.collection('leads').doc(jobs[i].id).update({status:'done',total:t});
 await db.collection('partners').doc(myMobile).update({work:firebase.firestore.FieldValue.increment(t)});}
 function toggleOnline(){online=!online;$('sw').className=online?'switch on':'switch';
 var l=$('onlineLabel');l.innerText=online?'● Online':'● Offline';
-l.style.color=online?'#fff3d6':'#c98a4b';orders();
+l.style.color=online?'#fff3d6':'#c98a4b';
+localStorage.setItem('q_online',online?'1':'0');orders();checkLeadPop();
 if(myMobile)db.collection('partners').doc(myMobile).update({online:online});}
+async function logout(){localStorage.removeItem('q_login_mobile');localStorage.setItem('q_online','0');
+if(myMobile)try{await db.collection('partners').doc(myMobile).update({online:false});}catch(e){}
+location.reload();}
 function showPay(){$('homeBox').style.display='none';$('nav').style.display='none';$('payBox').style.display='block';}
 function backHome(){$('payBox').style.display='none';$('homeBox').style.display='block';$('nav').style.display='flex';}
 async function payNow(){await db.collection('partners').doc(myMobile).update({security:5000,leadDep:10000});
 $('payMsg').innerText='Payment Successful ✓ (Demo) • 33 Leads Added';}
 function backLogin(){$('otpBox').style.display='none';$('loginBox').style.display='block';}
-function resetA(){$('waitBox').style.display='none';$('loginBox').style.display='block';}
+function resetA(){localStorage.removeItem('q_login_mobile');$('waitBox').style.display='none';$('loginBox').style.display='block';}
 function showNew(){$('loginBox').style.display='none';$('waitBox').style.display='none';$('newBox').style.display='block';}
 function showLogin(){$('newBox').style.display='none';$('loginBox').style.display='block';}
 function showServ(){$('newBox').style.display='none';$('serviceBox').style.display='flex';renderServ();}
@@ -161,8 +168,35 @@ await db.collection('partners').doc(m).set({name:n,mobile:m,home:h,shop:s,city:c
 status:'pending',security:0,leadDep:0,leadsUsed:0,work:0,commPaid:0,online:false,created:Date.now()});
 myMobile=m;$('newBox').style.display='none';$('waitBox').style.display='block';
 }catch(e){alert('Error: '+e.message);}}
+var popId=null,seenLeads={};
+try{seenLeads=JSON.parse(localStorage.getItem('q_seen_leads')||'{}');}catch(e){}
+function beep(){try{var a=new(window.AudioContext||window.webkitAudioContext)();
+[0,250,500].forEach(function(t){var o=a.createOscillator(),g=a.createGain();
+o.frequency.value=880;o.connect(g);g.connect(a.destination);
+o.start(a.currentTime+t/1000);o.stop(a.currentTime+t/1000+.2);});}catch(e){}}
+function checkLeadPop(){if(!online||!me)return;
+var l=null;
+for(var i=0;i<allLeads.length;i++){var x=allLeads[i];
+if(x.status==='sent'&&!seenLeads[x.id]){l=x;break;}}
+if(!l||popId===l.id)return;
+popId=l.id;
+$('leadPopText').innerText=l.service+' • '+l.area+'\nLead Charge: Rs. 300';
+$('leadPop').style.display='block';
+beep();if(navigator.vibrate)navigator.vibrate([300,150,300,150,300]);
+if('Notification' in window&&Notification.permission==='granted')
+new Notification('QUIQ: Nayi Lead',{body:l.service+' • '+l.area});
+$('leadAccept').onclick=function(){seenLeads[l.id]=1;
+localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads));
+$('leadPop').style.display='none';popId=null;accept(l.id);};
+$('leadReject').onclick=function(){seenLeads[l.id]=1;
+localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads));
+$('leadPop').style.display='none';popId=null;};}
 </script></head>
 <body><div class="cover"></div>
+<div id="leadPop"><b style="font-size:19px">🔔 Nayi Lead Aayi!</b>
+<div id="leadPopText" style="margin:8px 0;font-size:15px;white-space:pre-line"></div>
+<button class="small" id="leadAccept">Accept Job ✓</button>
+<button class="small" id="leadReject" style="color:#c0392b;border-color:#c0392b">Reject</button></div>
 <div class="box" id="loginBox"><h2>Existing User</h2>
 <div class="sub">Login with your mobile number</div>
 <input type="tel" id="loginMobile" maxlength="10" placeholder="Mobile Number">
@@ -204,6 +238,7 @@ myMobile=m;$('newBox').style.display='none';$('waitBox').style.display='block';
 <div class="payRow"><span>City</span><b id="pCity">-</b></div>
 <div class="payRow"><span>Security Deposit<br><small>Kaam chhodne par wapas milega</small></span><b id="secDep">Rs. 0</b></div>
 <div class="payRow"><span>Lead Deposit Balance<br><small>Ek lead par Rs. 300 cut hoga</small></span><b id="leadBal" style="font-size:24px">Rs. 0</b></div>
+<button class="new" onclick="logout()">Logout</button>
 </div></div>
 <div id="nav">
 <div class="active" onclick="tab('tabHome',this)"><i class="fa-solid fa-house"></i>Home</div>
@@ -248,66 +283,9 @@ d.onclick=function(){toggleServ(s[0]);};l.appendChild(d);});
 $('count').innerText='✓ '+sel.length+'/5 Selected';}
 function toggleServ(n){var i=sel.indexOf(n);
 if(i>-1)sel.splice(i,1);else{if(sel.length>=5)return;sel.push(n);}renderServ();}
+if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+var savedMobile=localStorage.getItem('q_login_mobile');
+if(savedMobile&&savedMobile.length===10){myMobile=savedMobile;
+$('otpInput').value='1234';verifyOtp();}
 </script>
-  <div id="leadPop" style="display:none;position:fixed;left:14px;right:14px;top:14px;z-index:999;background:#fff3d6;color:#2a1605;border-radius:18px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.5);text-align:left">
-<b style="font-size:19px">🔔 Nayi Lead Aayi!</b>
-<div id="leadPopText" style="margin:8px 0;font-size:15px;white-space:pre-line"></div>
-<button class="small" id="leadAccept">Accept Job ✓</button>
-<button class="small" id="leadReject" style="color:#c0392b;border-color:#c0392b">Reject</button>
-</div>
-<script>
-function logout(){localStorage.removeItem('q_login_mobile');location.reload();}
-var lb=document.createElement('button');
-lb.className='new';lb.innerText='Logout';lb.onclick=logout;
-document.getElementById('tabProfile').appendChild(lb);
-setInterval(function(){
-if(typeof me!=='undefined'&&me&&myMobile)
-localStorage.setItem('q_login_mobile',myMobile);
-},1000);
-window.addEventListener('load',function(){
-var m=localStorage.getItem('q_login_mobile');
-if(m&&m.length===10){myMobile=m;
-document.getElementById('otpInput').value='1234';verifyOtp();}
-});
-var popId=null,seenLeads={};
-try{seenLeads=JSON.parse(localStorage.getItem('q_seen_leads')||'{}');}catch(e){}
-if('Notification' in window&&Notification.permission==='default')
-Notification.requestPermission();
-function beep(){try{var a=new(window.AudioContext||window.webkitAudioContext)();
-[0,250,500].forEach(function(t){var o=a.createOscillator(),g=a.createGain();
-o.frequency.value=880;o.connect(g);g.connect(a.destination);
-o.start(a.currentTime+t/1000);o.stop(a.currentTime+t/1000+.2);});}catch(e){}}
-setInterval(function(){
-if(typeof allLeads==='undefined'||typeof online==='undefined'||!online)return;
-var l=null;
-for(var i=0;i<allLeads.length;i++){var x=allLeads[i];
-if(x.status==='sent'&&!seenLeads[x.id]){l=x;break;}}
-if(!l||popId===l.id)return;
-popId=l.id;
-document.getElementById('leadPopText').innerText=
-l.service+' • '+l.area+'\nLead Charge: Rs. 300';
-document.getElementById('leadPop').style.display='block';
-beep();if(navigator.vibrate)navigator.vibrate([300,150,300,150,300]);
-if('Notification' in window&&Notification.permission==='granted')
-new Notification('QUIQ: Nayi Lead',{body:l.service+' • '+l.area});
-document.getElementById('leadAccept').onclick=function(){
-seenLeads[l.id]=1;localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads));
-document.getElementById('leadPop').style.display='none';popId=null;accept(l.id);};
-document.getElementById('leadReject').onclick=function(){
-seenLeads[l.id]=1;localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads));
-document.getElementById('leadPop').style.display='none';popId=null;};
-},1500);
-</script>
-  <script>
-var onlineRestored=false;
-setInterval(function(){
-if(typeof me==='undefined'||!me)return;
-['login','register','wait'].forEach(function(id){
-var e=document.getElementById(id);if(e)e.style.display='none';});
-document.getElementById('app').style.display='block';
-if(!onlineRestored){onlineRestored=true;
-if(localStorage.getItem('q_online')==='1'&&!online)toggleOnline();}
-else localStorage.setItem('q_online',online?'1':'0');
-},700);
-  </script>
 </body></html>
