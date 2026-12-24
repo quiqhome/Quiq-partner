@@ -2,6 +2,8 @@
 <html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 html,body{height:100%;overflow:hidden;position:fixed;width:100%}
 body{margin:0;font-family:sans-serif;background:url('bg.jpg') center/cover no-repeat;color:#fff}
@@ -28,41 +30,32 @@ button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gra
 .tab{display:none}#tabDash{display:block}
 </style>
 <script>
+firebase.initializeApp({apiKey:"AIzaSyAm-6R85DjHjSdTXUcQQ4F1Pth5WCOLPBw",authDomain:"quiq-partner.firebaseapp.com",projectId:"quiq-partner",storageBucket:"quiq-partner.firebasestorage.app",messagingSenderId:"661870531462",appId:"1:661870531462:web:a927a9afce40fb65581207"});
+var db=firebase.firestore();
 var partners=[],pending=[],leads=[];
 function $(i){return document.getElementById(i);}
 function F(n){return 'Rs. '+Math.round(n||0).toLocaleString('en-IN');}
-function save(){try{localStorage.setItem('a_partners',JSON.stringify(partners));
-localStorage.setItem('a_pending',JSON.stringify(pending));
-localStorage.setItem('a_leads',JSON.stringify(leads));}catch(e){}}
-function fix(p){p.security=p.security||0;p.leadDep=p.leadDep||0;
-p.leadsUsed=p.leadsUsed||0;p.work=p.work||0;p.commPaid=p.commPaid||0;
-p.lead=p.leadDep-p.leadsUsed*300;return p;}
+function fix(p){p.security=p.security||0;p.leadDep=p.leadDep||0;p.leadsUsed=p.leadsUsed||0;
+p.work=p.work||0;p.commPaid=p.commPaid||0;p.lead=p.leadDep-p.leadsUsed*300;return p;}
 function load(){
-try{partners=JSON.parse(localStorage.getItem('a_partners')||'null');
-pending=JSON.parse(localStorage.getItem('a_pending')||'null');
-leads=JSON.parse(localStorage.getItem('a_leads')||'[]');}catch(e){}
-if(!partners||!partners.length||partners[0].security===undefined){partners=[
-{name:'Ramesh Kumar',mobile:'9876543210',city:'Bengaluru',services:['Plumber','Electrician'],security:5000,leadDep:10000,leadsUsed:3,work:21000,commPaid:1500},
-{name:'Suresh Yadav',mobile:'8765432109',city:'Bengaluru',services:['AC Repair','Fridge Repair'],security:5000,leadDep:10000,leadsUsed:0,work:0,commPaid:0},
-{name:'Imran Sheikh',mobile:'7654321098',city:'Bengaluru',services:['Painter','Carpenter'],security:5000,leadDep:10000,leadsUsed:2,work:8500,commPaid:850}];}
-partners.forEach(fix);
-if(!pending){pending=[
-{name:'Vikash Singh',mobile:'9988776655',city:'Bengaluru',services:['Plumber'],home:'HSR Layout',shop:''},
-{name:'Anita Devi',mobile:'8877665544',city:'Bengaluru',services:['Salon','Makeup Artist'],home:'JP Nagar',shop:'Anita Salon'}];
-try{if(localStorage.getItem('q_status')==='pending'){
-pending.unshift({name:localStorage.getItem('q_name')||'New Partner',
-mobile:localStorage.getItem('q_mobile')||'-',city:localStorage.getItem('q_city')||'-',
-services:(localStorage.getItem('q_services')||'Plumber').split(', '),
-home:localStorage.getItem('q_home')||'-',shop:localStorage.getItem('q_shop')||''});}}catch(e){}}
-save();}
+db.collection('partners').onSnapshot(function(s){partners=[];pending=[];
+s.forEach(function(d){var p=fix(d.data());
+if(p.status==='approved')partners.push(p);
+else if(p.status==='pending')pending.push(p);});
+partners.sort(function(a,b){return (b.created||0)-(a.created||0);});
+pending.sort(function(a,b){return (b.created||0)-(a.created||0);});
+render();},function(e){alert('Firebase error: '+e.message);});
+db.collection('leads').onSnapshot(function(s){leads=[];
+s.forEach(function(d){var l=d.data();l.id=d.id;leads.push(l);});
+leads.sort(function(a,b){return (b.created||0)-(a.created||0);});render();});}
 function login(){if($('pin').value.trim()!=='1234'){$('msg').innerText='Wrong PIN';return;}
 load();$('loginBox').style.display='none';$('main').style.display='block';
-$('nav').style.display='flex';render();}
+$('nav').style.display='flex';}
 function tab(id,el){['tabDash','tabPending','tabPartners','tabLead'].forEach(function(t){
 $(t).style.display=t===id?'block':'none';});
 var n=$('nav').children;for(var i=0;i<n.length;i++)n[i].className='';el.className='active';render();}
 function comm(p){return Math.round(p.work*.1);}
-function render(){
+function render(){if(!$('cPartner'))return;
 var tSec=0,tLead=0,tDue=0,tPaid=0;
 partners.forEach(function(p){fix(p);tSec+=p.security;tLead+=p.leadDep;
 tPaid+=p.commPaid;tDue+=comm(p)-p.commPaid;});
@@ -71,14 +64,15 @@ $('tSec').innerText=F(tSec);$('tLead').innerText=F(tLead);
 $('tDue').innerText=F(tDue);$('tPaid').innerText=F(tPaid);
 $('pendingList').innerHTML=pending.length?pending.map(function(p,i){
 return '<div class="item"><b>'+p.name+'</b><div>Mobile: '+p.mobile+' • '+p.city+'</div>'
-+'<div>Service: '+p.services.join(', ')+'</div><div>Home: '+(p.home||'-')+'</div>'
++'<div>Service: '+(p.services||[]).join(', ')+'</div><div>Home: '+(p.home||'-')+'</div>'
 +(p.shop?'<div>Shop: '+p.shop+'</div>':'')
 +'<button class="small" onclick="approve('+i+')">Approve ✓</button>'
 +'<button class="small reject" onclick="rejectP('+i+')">Reject</button></div>';}).join('')
 :'<div class="card">No pending partner.</div>';
-$('partnerList').innerHTML=partners.map(function(p,i){fix(p);
-return '<div class="item"><b>'+p.name+'</b><div>Mobile: '+p.mobile+' • '+p.city+'</div>'
-+'<div>Service: '+p.services.join(', ')+'</div>'
+$('partnerList').innerHTML=partners.length?partners.map(function(p,i){fix(p);
+return '<div class="item"><b>'+p.name+'</b> '+(p.online?'🟢 Online':'⚪ Offline')
++'<div>Mobile: '+p.mobile+' • '+p.city+'</div>'
++'<div>Service: '+(p.services||[]).join(', ')+'</div>'
 +'<div class="pay"><b>Payment Detail</b>'
 +'<div><span>Security Deposit</span><span>'+F(p.security)+'</span></div>'
 +'<div><span>Lead Deposit</span><span>'+F(p.leadDep)+'</span></div>'
@@ -92,32 +86,30 @@ return '<div class="item"><b>'+p.name+'</b><div>Mobile: '+p.mobile+' • '+p.cit
 +'<button class="small" onclick="addAmt('+i+',\'leadDep\')">+ Lead Deposit</button>'
 +'<button class="small" onclick="addAmt('+i+',\'commPaid\')">+ Commission Mila</button>'
 +'<button class="small" onclick="addAmt('+i+',\'work\')">+ Work Amount</button>'
-+'</div>';}).join('');
++'</div>';}).join(''):'<div class="card">No partner yet.</div>';
 var sel=$('vendor');var old=sel.value;
-sel.innerHTML=partners.map(function(p,i){return '<option value="'+i+'">'+p.name+' ('+p.services.join(', ')+')</option>';}).join('');
-if(old)sel.value=old;fillService();
-$('sentList').innerHTML=leads.length?leads.slice().reverse().map(function(l){
-return '<div class="item"><b>'+l.service+'</b> → '+l.vendor+'<div>Client: '+l.client+' • '+l.phone+'</div><div>'+l.area+' • '+l.date+'</div></div>';}).join('')
+sel.innerHTML=partners.map(function(p,i){return '<option value="'+i+'">'+p.name+' ('+(p.services||[]).join(', ')+')</option>';}).join('');
+if(old&&partners[old])sel.value=old;fillService();
+$('sentList').innerHTML=leads.length?leads.map(function(l){
+return '<div class="item"><b>'+l.service+'</b> → '+l.vendor+'<div>Client: '+l.client+' • '+l.phone+'</div><div>'+l.area+' • '+l.date+' • Status: '+l.status+'</div></div>';}).join('')
 :'<div class="card">No lead sent yet.</div>';}
 function addAmt(i,key){var a=prompt('Kitna amount add karna hai?');a=+a;
-if(!a||a<=0)return;partners[i][key]=(partners[i][key]||0)+a;fix(partners[i]);save();render();}
-function approve(i){var p=pending.splice(i,1)[0];
-p.security=0;p.leadDep=0;p.leadsUsed=0;p.work=0;p.commPaid=0;fix(p);partners.push(p);
-try{localStorage.setItem('q_approved_mobile',p.mobile);
-if(localStorage.getItem('q_mobile')===p.mobile)localStorage.setItem('q_status','approved');}catch(e){}
-save();render();}
-function rejectP(i){pending.splice(i,1);save();render();}
+if(!a||a<=0)return;var u={};u[key]=firebase.firestore.FieldValue.increment(a);
+db.collection('partners').doc(partners[i].mobile).update(u);}
+function approve(i){db.collection('partners').doc(pending[i].mobile).update({status:'approved'});}
+function rejectP(i){if(confirm('Reject kar dun?'))
+db.collection('partners').doc(pending[i].mobile).update({status:'rejected'});}
 function fillService(){var p=partners[+$('vendor').value||0];if(!p)return;
-$('service').innerHTML=p.services.map(function(s){return '<option>'+s+'</option>';}).join('');}
-function sendLead(){var p=partners[+$('vendor').value||0];if(!p)return;
+$('service').innerHTML=(p.services||[]).map(function(s){return '<option>'+s+'</option>';}).join('');}
+async function sendLead(){var p=partners[+$('vendor').value||0];if(!p){$('leadMsg').innerText='Pehle partner approve karo';return;}
 var client=$('client').value.trim(),phone=$('phone').value.trim(),
 addr=$('addr').value.trim(),area=$('area').value.trim();
 if(!client||phone.length!==10||!addr||!area){$('leadMsg').innerText='Poori detail bharo, phone 10 digit';return;}
-leads.push({vendor:p.name,vendorMobile:p.mobile,service:$('service').value,
-client:client,phone:phone,addr:addr,area:area,date:new Date().toLocaleDateString('en-IN')});
-try{localStorage.setItem('q_admin_leads',JSON.stringify(leads));}catch(e){}
-save();$('leadMsg').innerText='Lead sent to '+p.name+' ✓';
-$('client').value='';$('phone').value='';$('addr').value='';$('area').value='';render();}
+await db.collection('leads').add({vendor:p.name,vendorMobile:p.mobile,service:$('service').value,
+client:client,phone:phone,addr:addr,area:area,status:'sent',
+date:new Date().toLocaleDateString('en-IN'),created:Date.now()});
+$('leadMsg').innerText='Lead sent to '+p.name+' ✓';
+$('client').value='';$('phone').value='';$('addr').value='';$('area').value='';}
 </script></head>
 <body>
 <div class="box" id="loginBox"><h2>QUIQ Admin</h2>
@@ -125,7 +117,6 @@ $('client').value='';$('phone').value='';$('addr').value='';$('area').value='';r
 <input type="tel" id="pin" maxlength="4" placeholder="----">
 <button onclick="login()">Login</button>
 <div class="sub" id="msg" style="margin-top:14px;color:#f6d47c;font-weight:bold">Testing PIN: 1234</div></div>
-
 <div class="page" id="main">
 <div class="tab" id="tabDash"><h2>Admin Dashboard</h2>
 <div class="sub">QUIQ Partner management</div>
@@ -138,13 +129,10 @@ $('client').value='';$('phone').value='';$('addr').value='';$('area').value='';r
 <div class="card"><b id="tLead">Rs. 0</b><br>Lead Deposit</div></div>
 <div class="row"><div class="card"><b id="tPaid">Rs. 0</b><br>Commission Mila</div>
 <div class="card"><b id="tDue">Rs. 0</b><br>Commission Baki</div></div></div>
-
 <div class="tab" id="tabPending"><h2>Pending Partners</h2>
 <div class="sub">Approve karne par partner ban jayega</div><div id="pendingList"></div></div>
-
 <div class="tab" id="tabPartners"><h2>All Partners</h2>
 <div class="sub">Har vendor ka poora payment detail</div><div id="partnerList"></div></div>
-
 <div class="tab" id="tabLead"><h2>Send Lead</h2>
 <div class="sub">Sirf chune hue vendor ko jayegi</div>
 <select id="vendor" onchange="fillService()"></select>
@@ -157,7 +145,6 @@ $('client').value='';$('phone').value='';$('addr').value='';$('area').value='';r
 <div class="sub" id="leadMsg" style="margin-top:14px;color:#f6d47c;font-weight:bold"></div>
 <div class="card" style="border:0"><b>Sent Leads</b></div><div id="sentList"></div></div>
 </div>
-
 <div id="nav">
 <div class="active" onclick="tab('tabDash',this)"><i class="fa-solid fa-house"></i>Dashboard</div>
 <div onclick="tab('tabPending',this)"><i class="fa-solid fa-clock"></i>Pending</div>
