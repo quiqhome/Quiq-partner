@@ -1,1 +1,1 @@
-{"name":"QUIQ Admin","short_name":"QUIQ Admin","start_url":"/admin.html","scope":"/","display":"standalone","background_color":"#2b1a12","theme_color":"#2b1a12","icons":[{"src":"/icon-admin.png","sizes":"1024x1024","type":"image/png","purpose":"any maskable"}]}
+{"id":"/admin.html","scope":"/admin.html","name":"QUIQ Admin","short_name":"QUIQ Admin","start_url":"/admin.html","scope":"/","display":"standalone","background_color":"#2b1a12","theme_color":"#2b1a12","icons":[{"src":"/icon-admin.png","sizes":"1024x1024","type":"image/png","purpose":"any maskable"}]}
