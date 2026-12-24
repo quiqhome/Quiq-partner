@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <style>
 html,body{height:100%;overflow:hidden;position:fixed;width:100%}
 body{margin:0;font-family:sans-serif;background:url('bg.jpg') center/cover no-repeat;color:#fff}
@@ -60,6 +61,17 @@ var db=firebase.firestore();
 var sel=[],online=false,cats=[],lead=0,paid=false,work=0,comm=0,jobs=[],myMobile='',me=null,allLeads=[];
 function F(n){return 'Rs. '+Math.round(n||0).toLocaleString('en-IN');}
 function $(i){return document.getElementById(i);}
+async function setupPush(){try{
+if(!myMobile||!('Notification' in window)||!('serviceWorker' in navigator))return;
+var perm=await Notification.requestPermission();
+if(perm!=='granted')return;
+var reg=await navigator.serviceWorker.register('/firebase-messaging-sw.js',{scope:'/firebase-cloud-messaging-push-scope'});
+var messaging=firebase.messaging();
+var token=await messaging.getToken({vapidKey:'BKRvc9PzMrc3MyX__jKX-ZFPLo2CtgKG52-hrJN4LH8Z9ka6HRZDKGKhBtwrVKcPi97O9jsNYxCjJyJ7y84c4dc',serviceWorkerRegistration:reg});
+if(token)await db.collection('partners').doc(myMobile).update({fcmToken:token,fcmUpdated:Date.now()});
+messaging.onMessage(function(payload){beep();
+if(navigator.vibrate)navigator.vibrate([300,150,300,150,300]);checkLeadPop();});
+}catch(e){console.log('Push error',e);}}
 function sendOtp(){var m=$('loginMobile').value.trim();if(m.length!==10)return;myMobile=m;
 $('loginBox').style.display='none';$('otpBox').style.display='block';
 $('otpText').innerText='OTP sent to +91 '+m;}
@@ -79,7 +91,7 @@ $('myServ').innerText=cats.join(', ');$('pServ').innerText=cats.join(', ');
 var p=localStorage.getItem('q_pic_'+myMobile);if(p)setPic(p);
 $('otpBox').style.display='none';$('loginBox').style.display='none';upd();earn();
 $('homeBox').style.display='block';$('nav').style.display='flex';
-listenLeads();
+listenLeads();setupPush();
 if(localStorage.getItem('q_online')==='1'&&!online)toggleOnline();else orders();
 db.collection('partners').doc(myMobile).onSnapshot(function(d){if(!d.exists)return;me=d.data();
 work=me.work||0;comm=Math.round(work*.1);paid=(me.security||0)>0;
@@ -144,6 +156,7 @@ function toggleOnline(){online=!online;$('sw').className=online?'switch on':'swi
 var l=$('onlineLabel');l.innerText=online?'● Online':'● Offline';
 l.style.color=online?'#fff3d6':'#c98a4b';
 localStorage.setItem('q_online',online?'1':'0');orders();checkLeadPop();
+if(online)setupPush();
 if(myMobile)db.collection('partners').doc(myMobile).update({online:online});}
 async function logout(){localStorage.removeItem('q_login_mobile');localStorage.setItem('q_online','0');
 if(myMobile)try{await db.collection('partners').doc(myMobile).update({online:false});}catch(e){}
@@ -283,7 +296,6 @@ d.onclick=function(){toggleServ(s[0]);};l.appendChild(d);});
 $('count').innerText='✓ '+sel.length+'/5 Selected';}
 function toggleServ(n){var i=sel.indexOf(n);
 if(i>-1)sel.splice(i,1);else{if(sel.length>=5)return;sel.push(n);}renderServ();}
-if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
 var savedMobile=localStorage.getItem('q_login_mobile');
 if(savedMobile&&savedMobile.length===10){myMobile=savedMobile;
 $('otpInput').value='1234';verifyOtp();}
