@@ -298,4 +298,16 @@ seenLeads[l.id]=1;localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads))
 document.getElementById('leadPop').style.display='none';popId=null;};
 },1500);
 </script>
+  <script>
+var onlineRestored=false;
+setInterval(function(){
+if(typeof me==='undefined'||!me)return;
+['login','register','wait'].forEach(function(id){
+var e=document.getElementById(id);if(e)e.style.display='none';});
+document.getElementById('app').style.display='block';
+if(!onlineRestored){onlineRestored=true;
+if(localStorage.getItem('q_online')==='1'&&!online)toggleOnline();}
+else localStorage.setItem('q_online',online?'1':'0');
+},700);
+  </script>
 </body></html>
