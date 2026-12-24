@@ -1,1 +1,35 @@
-{"id":"/index2.html","scope":"/index2.html","name":"QUIQ Partner","short_name":"QUIQ Partner","start_url":"/index2.html","scope":"/","display":"standalone","background_color":"#2b1a12","theme_color":"#2b1a12","icons":[{"src":"/icon-partner.png","sizes":"1024x1024","type":"image/png","purpose":"any maskable"}]}
+{
+  "name": "Quiq Partner",
+  "short_name": "Quiq Partner",
+  "start_url": "/index2.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
