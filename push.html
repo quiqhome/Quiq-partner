@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+</head><body style="font-family:sans-serif;padding:20px">
+<h2>Notification Test</h2>
+<button onclick="test()" style="padding:16px 28px;font-size:18px">Test Karo</button>
+<p id="msg">Button dabao</p>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyAm-6R85DjHjSdTXUcQQ4F1Pth5WCOLPBw",authDomain:"quiq-partner.firebaseapp.com",projectId:"quiq-partner",storageBucket:"quiq-partner.firebasestorage.app",messagingSenderId:"661870531462",appId:"1:661870531462:web:a927a9afce40fb65581207"});
+var db=firebase.firestore();
+async function test(){var m=document.getElementById('msg');
+try{m.innerText='1. Permission mang raha hai...';
+var p=await Notification.requestPermission();
+m.innerText='2. Permission: '+p;
+if(p!=='granted')return;
+var reg=await navigator.serviceWorker.register('/firebase-messaging-sw.js',{scope:'/firebase-cloud-messaging-push-scope'});
+m.innerText='3. File register ho gayi, token le raha hai...';
+var token=await firebase.messaging().getToken({vapidKey:'BKRvc9PzMrc3MyX__jKX-ZFPLo2CtgKG52-hrJN4LH8Z9ka6HRZDKGKhBtwrVKcPi97O9jsNYxCjJyJ7y84c4dc',serviceWorkerRegistration:reg});
+m.innerText='4. Token mila: '+(token?token.slice(0,25)+'...':'KHAAli');
+if(token){await db.collection('partners').doc('9113518089').update({fcmToken:token,fcmUpdated:Date.now()});
+m.innerText='5. HO GAYA! Token save ho gaya ✓';}
+}catch(e){m.innerText='ERROR: '+e.message;}}
+</script></body></html>
