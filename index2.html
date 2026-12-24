@@ -249,4 +249,53 @@ $('count').innerText='✓ '+sel.length+'/5 Selected';}
 function toggleServ(n){var i=sel.indexOf(n);
 if(i>-1)sel.splice(i,1);else{if(sel.length>=5)return;sel.push(n);}renderServ();}
 </script>
+  <div id="leadPop" style="display:none;position:fixed;left:14px;right:14px;top:14px;z-index:999;background:#fff3d6;color:#2a1605;border-radius:18px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.5);text-align:left">
+<b style="font-size:19px">🔔 Nayi Lead Aayi!</b>
+<div id="leadPopText" style="margin:8px 0;font-size:15px;white-space:pre-line"></div>
+<button class="small" id="leadAccept">Accept Job ✓</button>
+<button class="small" id="leadReject" style="color:#c0392b;border-color:#c0392b">Reject</button>
+</div>
+<script>
+function logout(){localStorage.removeItem('q_login_mobile');location.reload();}
+var lb=document.createElement('button');
+lb.className='new';lb.innerText='Logout';lb.onclick=logout;
+document.getElementById('tabProfile').appendChild(lb);
+setInterval(function(){
+if(typeof me!=='undefined'&&me&&myMobile)
+localStorage.setItem('q_login_mobile',myMobile);
+},1000);
+window.addEventListener('load',function(){
+var m=localStorage.getItem('q_login_mobile');
+if(m&&m.length===10){myMobile=m;
+document.getElementById('otpInput').value='1234';verifyOtp();}
+});
+var popId=null,seenLeads={};
+try{seenLeads=JSON.parse(localStorage.getItem('q_seen_leads')||'{}');}catch(e){}
+if('Notification' in window&&Notification.permission==='default')
+Notification.requestPermission();
+function beep(){try{var a=new(window.AudioContext||window.webkitAudioContext)();
+[0,250,500].forEach(function(t){var o=a.createOscillator(),g=a.createGain();
+o.frequency.value=880;o.connect(g);g.connect(a.destination);
+o.start(a.currentTime+t/1000);o.stop(a.currentTime+t/1000+.2);});}catch(e){}}
+setInterval(function(){
+if(typeof allLeads==='undefined'||typeof online==='undefined'||!online)return;
+var l=null;
+for(var i=0;i<allLeads.length;i++){var x=allLeads[i];
+if(x.status==='sent'&&!seenLeads[x.id]){l=x;break;}}
+if(!l||popId===l.id)return;
+popId=l.id;
+document.getElementById('leadPopText').innerText=
+l.service+' • '+l.area+'\nLead Charge: Rs. 300';
+document.getElementById('leadPop').style.display='block';
+beep();if(navigator.vibrate)navigator.vibrate([300,150,300,150,300]);
+if('Notification' in window&&Notification.permission==='granted')
+new Notification('QUIQ: Nayi Lead',{body:l.service+' • '+l.area});
+document.getElementById('leadAccept').onclick=function(){
+seenLeads[l.id]=1;localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads));
+document.getElementById('leadPop').style.display='none';popId=null;accept(l.id);};
+document.getElementById('leadReject').onclick=function(){
+seenLeads[l.id]=1;localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads));
+document.getElementById('leadPop').style.display='none';popId=null;};
+},1500);
+</script>
 </body></html>
