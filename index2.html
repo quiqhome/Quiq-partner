@@ -108,8 +108,7 @@ if($('serviceBox').style.display==='flex')renderServ();
 orders();});
 async function setupPush(){try{
 if(!myMobile||!('Notification' in window)||!('serviceWorker' in navigator))return;
-var perm=await Notification.requestPermission();
-if(perm!=='granted')return;
+if(Notification.permission!=='granted')return;
 var reg=await navigator.serviceWorker.register('/firebase-messaging-sw.js',{scope:'/firebase-cloud-messaging-push-scope'});
 var messaging=firebase.messaging();
 var token=await messaging.getToken({vapidKey:'BKRvc9PzMrc3MyX__jKX-ZFPLo2CtgKG52-hrJN4LH8Z9ka6HRZDKGKhBtwrVKcPi97O9jsNYxCjJyJ7y84c4dc',serviceWorkerRegistration:reg});
@@ -118,24 +117,30 @@ messaging.onMessage(function(payload){checkLeadPop();});
 }catch(e){console.log('Push error',e);}}
 function askLocation(){return new Promise(function(res){
 if(!navigator.geolocation)return res(false);
+var done=false;
+setTimeout(function(){if(!done){done=true;res(false);}},6000);
 navigator.geolocation.getCurrentPosition(function(p){
 if(myMobile)db.collection('partners').doc(myMobile).update({lat:p.coords.latitude,lng:p.coords.longitude,locUpdated:Date.now()}).catch(function(){});
-res(true);},function(){res(false);},{timeout:10000});});}
+if(!done){done=true;res(true);}},function(){if(!done){done=true;res(false);}},{timeout:5000});});}
 async function checkPerms(){if(blockedShown)return false;
 var notif=('Notification' in window&&Notification.permission==='granted');
-var loc=false;
-try{if(navigator.permissions){var q=await navigator.permissions.query({name:'geolocation'});loc=(q.state==='granted');}}catch(e){}
-if(notif&&loc){$('permBox').style.display='none';return true;}
+if(notif||localStorage.getItem('q_perm_skip')==='1'){
+$('permBox').style.display='none';askLocation();setupPush();return true;}
 $('permBox').style.display='block';
-$('permText').innerText='Permissions are required to receive lead alerts.\n'+(notif?'✓ Notification allowed':'• Notification pending')+'\n'+(loc?'✓ Location allowed':'• Location pending');
+$('permText').innerText='Notification permission is required to receive lead alerts.\n• Notification pending';
 return false;}
+function skipPerms(){localStorage.setItem('q_perm_skip','1');
+$('permBox').style.display='none';askLocation();}
 async function givePerms(){$('permBtn').innerText='Requesting permission...';
-try{if('Notification' in window)await Notification.requestPermission();}catch(e){}
-await askLocation();
-var ok=await checkPerms();
-$('permBtn').innerText=ok?'Allow Permission':'Allow Permission Again';
-if(ok)setupPush();
-else $('permText').innerText+='\n\nIf no popup appears, please open QUIQ Partner in your phone Settings, turn on Notification and Location, then return here.';}
+try{if('Notification' in window){
+await Promise.race([Notification.requestPermission(),
+new Promise(function(r){setTimeout(r,6000);})]);}}catch(e){}
+askLocation();
+var notif=('Notification' in window&&Notification.permission==='granted');
+if(notif){localStorage.removeItem('q_perm_skip');
+$('permBox').style.display='none';setupPush();}
+else{$('permBtn').innerText='Allow Permission Again';
+$('permText').innerText='Notification popup did not appear.\nPlease open QUIQ Partner in your phone Settings and turn on Notification.\n\nOr tap Continue Anyway to use the app.';}}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&me&&!blockedShown)checkPerms();});
 async function sendOtp(){var m=$('loginMobile').value.trim();
 if(m.length!==10){alert('Please enter your 10 digit mobile number.');return;}
@@ -364,7 +369,8 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 </div></div>
 <div id="permBox"><h2>Permission Required</h2>
 <div class="sub" id="permText" style="white-space:pre-line"></div>
-<button id="permBtn" onclick="givePerms()">Allow Permission</button></div>
+<button id="permBtn" onclick="givePerms()">Allow Permission</button>
+<button class="new" onclick="skipPerms()">Continue Anyway</button></div>
 <div id="leadPop"><b style="font-size:20px">New Lead Received!</b>
 <div id="leadPopText"></div>
 <div class="popBtns">
