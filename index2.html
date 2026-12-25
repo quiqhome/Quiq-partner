@@ -17,6 +17,7 @@ body{margin:0;font-family:sans-serif;background:url('bg.jpg') center/cover no-re
 #otpBox{display:none;background:transparent;padding:52% 32px 0}
 #serviceBox{display:none;flex-direction:column;overflow:hidden;padding:22px 16px;background-color:#241407;background-image:radial-gradient(rgba(246,212,124,.13) 1.5px,transparent 1.6px),radial-gradient(rgba(246,212,124,.07) 1.5px,transparent 1.6px);background-size:26px 26px,26px 26px;background-position:0 0,13px 13px}
 #jobBox,#payLeadBox{display:none;z-index:30;padding:22px 16px 100px;background-color:rgba(36,20,7,.55);background-image:radial-gradient(rgba(246,212,124,.13) 1.5px,transparent 1.6px),radial-gradient(rgba(246,212,124,.07) 1.5px,transparent 1.6px);background-size:26px 26px,26px 26px;background-position:0 0,13px 13px}
+#payLeadBox{background-color:#241407}
 .catGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
 .catBox{border:1px solid rgba(246,212,124,.4);border-radius:16px;background:rgba(255,243,214,.06);backdrop-filter:blur(6px);color:#ffe9b0;padding:12px 4px 10px;font-size:11px;line-height:1.5;box-sizing:border-box;text-align:center}
 .catBox b{color:#fff3d6;font-size:12px}
@@ -102,35 +103,27 @@ function leadPrice(l){return l.price!=null?+l.price:catPrice(l.service);}
 function myServText(){return cats.map(function(s){return s+' ('+F(catPrice(s))+')';}).join(', ');}
 function renderCats(){var h=cats.map(function(s){return '<div class="catBox"><b>'+s+'</b><div class="price">'+F(catPrice(s))+'</div></div>';}).join('');
 if($('myServ'))$('myServ').innerHTML=h;if($('pServ'))$('pServ').innerHTML=h;}
+function totalDeducted(){var t=0;jobs.forEach(function(j){t+=catPrice(j.service);});return t;}
 function openPayLead(){renderPayLead();$('payLeadBox').style.display='block';}
 function closePayLead(){$('payLeadBox').style.display='none';}
 function renderPayLead(){if(!me||!$('payLeadDetail'))return;
 var pkg=(me.leadDep||0)>0?me.leadDep:1500;
-var usedAmt=(me.leadUsedAmt!=null?me.leadUsedAmt:(me.leadsUsed||0)*300);
-var baqi=Math.max(0,pkg-usedAmt);
-var ongoing=jobs.filter(function(j){return j.status!=='done';}).length;
-var finish=jobs.filter(function(j){return j.status==='done';}).length;
 var names=cats.slice();
 jobs.forEach(function(j){if(names.indexOf(j.service)===-1)names.push(j.service);});
+var total=0;
 var boxes=names.map(function(s){
 var list=jobs.filter(function(j){return j.service===s;});
-var on=list.filter(function(j){return j.status!=='done';}).length;
-var fin=list.filter(function(j){return j.status==='done';}).length;
-var kata=list.reduce(function(a,j){return a+leadPrice(j);},0);
 var price=catPrice(s);
-return '<div class="catBox"><b>'+s+'</b><div class="price">'+F(price)+' / lead</div>'
-+'<div>Li: '+list.length+'</div><div>Ongoing: '+on+'</div><div>Finish: '+fin+'</div>'
-+'<div>Kata: '+F(kata)+'</div><div>Baqi: '+(price?Math.floor(baqi/price):0)+' leads</div></div>';}).join('');
+var deducted=list.length*price;
+total+=deducted;
+return '<div class="catBox"><b>'+s+'</b><div class="price">'+F(price)+'</div>'
++'<div>Leads Taken: '+list.length+'</div>'
++'<div>Deducted: '+F(deducted)+'</div></div>';}).join('');
 $('payLeadDetail').innerHTML=
-'<div class="payRow"><span>Security Deposit<br><small>Refundable when you leave</small></span><b>'+F(paid?me.security:0)+'</b></div>'
-+'<div class="payRow"><span>Lead Package Liya</span><b>'+F(pkg)+'</b></div>'
-+'<div class="payRow"><span>Lead Deposit</span><b>'+F(me.leadDep||0)+'</b></div>'
-+'<div class="payRow"><span>Amount Kata</span><b>'+F(usedAmt)+'</b></div>'
-+'<div class="payRow"><span>Amount Baqi</span><b style="font-size:22px">'+F(baqi)+'</b></div>'
-+'<div class="payRow"><span>Total Leads Li</span><b>'+jobs.length+'</b></div>'
-+'<div class="payRow"><span>Ongoing Leads</span><b>'+ongoing+'</b></div>'
-+'<div class="payRow"><span>Finish Leads</span><b>'+finish+'</b></div>'
-+'<div class="card" style="border:0"><b>Category Hisab</b></div>'
+'<div class="payRow"><span>Lead Deposit</span><b>'+F(pkg)+'</b></div>'
++'<div class="payRow"><span>Total Deducted</span><b>'+F(total)+'</b></div>'
++'<div class="payRow"><span>Remaining Balance</span><b style="font-size:24px">'+F(Math.max(0,pkg-total))+'</b></div>'
++'<div class="card" style="border:0"><b>Category Details</b></div>'
 +'<div class="catGrid">'+boxes+'</div>';}
 function isTesting(){return !!(me&&me.testing);}
 function isBlocked(){return !!(me&&me.status==='blocked');}
@@ -154,7 +147,7 @@ else if(online){l.innerText='● Active';l.style.color='#fff3d6';}
 else{l.innerText='● Deactive';l.style.color='#c98a4b';}}
 db.collection('categories').onSnapshot(function(s){catList=[];
 s.forEach(function(d){var c=d.data();c.id=d.id;catList.push(c);});
-if(me)renderCats();
+if(me){renderCats();calcLead();upd();}
 if($('serviceBox').style.display==='flex')renderServ();
 orders();if($('payLeadBox')&&$('payLeadBox').style.display==='block')renderPayLead();});
 async function setupPush(){try{
@@ -210,9 +203,9 @@ $('loginBox').style.display='none';$('otpBox').style.display='block';
 $('otpText').innerText='OTP sent to +91 '+m;
 }catch(e){alert('Connection error. Please check your internet and try again.');}}
 function calcLead(){paid=(me.security||0)>0;
-var usedAmt=(me.leadUsedAmt!=null?me.leadUsedAmt:(me.leadsUsed||0)*300);
-lead=(me.leadDep||0)-usedAmt;
-if(!paid&&lead<=0)lead=Math.max(0,1500-usedAmt);}
+var pkg=(me.leadDep||0)>0?me.leadDep:1500;
+var usedAmt=jobs.length?totalDeducted():(me.leadUsedAmt!=null?me.leadUsedAmt:(me.leadsUsed||0)*300);
+lead=Math.max(0,pkg-usedAmt);}
 var watching=false;
 function watchMe(){if(watching)return;watching=true;
 db.collection('partners').doc(myMobile).onSnapshot(function(d){if(!d.exists)return;me=d.data();
@@ -250,6 +243,7 @@ function listenLeads(){db.collection('leads').where('vendorMobile','==',myMobile
 allLeads=[];s.forEach(function(d){var x=d.data();x.id=d.id;allLeads.push(x);});
 allLeads.sort(function(a,b){return (b.created||0)-(a.created||0);});
 jobs=allLeads.filter(function(x){return x.status!=='sent'&&x.status!=='rejected'&&x.status!=='cancelled';});
+calcLead();upd();
 orders();renderJobs();checkLeadPop();
 if($('payLeadBox')&&$('payLeadBox').style.display==='block')renderPayLead();});}
 function setPic(src){$('pic').src=src;$('pic').onclick=null;$('picText').innerText='Profile photo saved';}
@@ -269,7 +263,7 @@ photos[key]=c.toDataURL('image/jpeg',.6);
 var t=$(imgId);t.src=photos[key];t.style.display='block';
 var b=$(btnId);b.className='new camBtn done';b.innerText='✓ '+label+' Photo Done';
 };im.src=e.target.result;};r.readAsDataURL(inp.files[0]);}
-function upd(){var used=me?(me.leadsUsed||0):0;
+function upd(){var used=jobs.length?jobs.length:(me?(me.leadsUsed||0):0);
 $('leadBal').innerText=F(lead);$('secDep').innerText=paid?F(me.security):F(0);
 $('leadInfo').innerHTML=(paid?'':'<b>5 Free Trial Leads</b><br>')+'Leads Used: <b>'+used+'</b><br>Lead Balance: '+F(lead);
 $('payBtn').style.display=paid?'none':'inline-block';
@@ -292,7 +286,7 @@ var accepting={};
 function accept(id){if(accepting[id]||isTesting()||isBlocked())return;accepting[id]=1;
 var l=null;
 for(var i=0;i<allLeads.length;i++)if(allLeads[i].id===id)l=allLeads[i];
-var price=l?leadPrice(l):300;
+var price=l?catPrice(l.service):300;
 stopRing();
 if(lead<price){accepting[id]=0;showPay();return;}
 if(l){l.status='accepted';l.acceptedAt=Date.now();}
@@ -514,7 +508,7 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <h2>Job Details</h2><div class="sub">Start, finish, bill and close lead here</div>
 <div id="jobDetail"></div></div>
 <div class="page" id="payLeadBox"><div class="back" onclick="closePayLead()">←</div>
-<h2>Payment & Lead</h2><div class="sub">Security, package, category aur poora hisab</div>
+<h2>Payment & Lead</h2><div class="sub">Lead deposit and category details</div>
 <div id="payLeadDetail"></div></div>
 <div id="nav">
 <div class="active" onclick="tab('tabHome',this)"><i class="fa-solid fa-house"></i>Home</div>
