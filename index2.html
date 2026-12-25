@@ -89,7 +89,7 @@ var photos={profile:'',aadhaar:'',pan:'',license:''};
 var PRICE={"AC Repair":320,"Beautycian":250,"Bike repair":250,"Car ac":400,"Car repair services":450,"Carpenter":300,"Caterers & canteen":600,"Cctv installation repair":380,"Chimney":400,"Cooler":200,"Decorate & and event management":600,"Dishwasher":400,"Electracian":250,"Fridge Repair":320,"Geyser repair":280,"Home cleaning":450,"Home painting":1000,"Industrial Appliances repair":800,"Interior":1500,"Laptop Repair":450,"Mehendi":250,"Microwave oven Repair":350,"OTG repair":200,"Pest control":250,"Plumber":280,"Pop design":1200,"Sump cleaning":350,"Tailoring services":300,"Tv repair":300,"Ups":320,"Washing Machine":320,"Water purifier":280,"Welding":300};
 function F(n){return 'Rs. '+Math.round(n||0).toLocaleString('en-IN');}
 function $(i){return document.getElementById(i);}
-function leadId(j){return j.qid||'Q----';}
+function leadId(j){for(var k in j){var v=j[k];if(typeof v==='string'&&/^Q[0-9]+$/.test(v.trim()))return v.trim().toUpperCase();}return 'Q----';}
 function askConfirm(text,fn){confirmFn=fn;$('confirmText').innerText=text;$('confirmBox').style.display='block';}
 function confirmNo(){$('confirmBox').style.display='none';confirmFn=null;}
 function confirmYes(){$('confirmBox').style.display='none';var f=confirmFn;confirmFn=null;if(f)f();}
