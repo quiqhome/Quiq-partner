@@ -63,11 +63,15 @@ button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gra
 #leadReject{background:transparent;color:#ff9a9a;border:1.5px solid rgba(255,107,107,.9)}
 #permBox{display:none;position:fixed;inset:0;z-index:1000;background:rgba(20,10,2,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:30% 32px 0;text-align:center;box-sizing:border-box}
 #permBox .sub{line-height:1.6}
+.camBtn{margin-top:10px;font-size:15px;padding:13px}
+.camBtn.done{background:linear-gradient(#b7e4a8,#6fbf5a);color:#123005;border:0}
+.thumb{display:none;width:100%;max-height:180px;object-fit:cover;border-radius:14px;border:1.5px solid rgba(246,212,124,.7);margin-top:8px}
 </style>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyAm-6R85DjHjSdTXUcQQ4F1Pth5WCOLPBw",authDomain:"quiq-partner.firebaseapp.com",projectId:"quiq-partner",storageBucket:"quiq-partner.firebasestorage.app",messagingSenderId:"661870531462",appId:"1:661870531462:web:a927a9afce40fb65581207"});
 var db=firebase.firestore();
 var sel=[],online=false,cats=[],catList=[],lead=0,paid=false,work=0,comm=0,jobs=[],myMobile='',me=null,allLeads=[];
+var photos={profile:'',aadhaar:'',pan:'',license:''};
 function F(n){return 'Rs. '+Math.round(n||0).toLocaleString('en-IN');}
 function $(i){return document.getElementById(i);}
 function catPrice(name){for(var i=0;i<catList.length;i++)if(catList[i].name===name)return +catList[i].price||0;return 300;}
@@ -115,9 +119,17 @@ $('permBtn').innerText=ok?'Allow Permission':'Allow Permission Again';
 if(ok)setupPush();
 else $('permText').innerText+='\n\nIf no popup appears, please open QUIQ Partner in your phone Settings, turn on Notification and Location, then return here.';}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&me)checkPerms();});
-function sendOtp(){var m=$('loginMobile').value.trim();if(m.length!==10)return;myMobile=m;
+async function sendOtp(){var m=$('loginMobile').value.trim();
+if(m.length!==10){alert('Please enter your 10 digit mobile number.');return;}
+try{var doc=await db.collection('partners').doc(m).get();
+if(!doc.exists){alert('Your number is not registered. Please register first using New User.');return;}
+var st=doc.data().status;
+if(st==='pending'){alert('Your account is under review. Please wait for admin approval.');return;}
+if(st!=='approved'){alert('Your account is not approved. Please contact QUIQ team.');return;}
+myMobile=m;
 $('loginBox').style.display='none';$('otpBox').style.display='block';
-$('otpText').innerText='OTP sent to +91 '+m;}
+$('otpText').innerText='OTP sent to +91 '+m;
+}catch(e){alert('Connection error. Please check your internet and try again.');}}
 function calcLead(){paid=(me.security||0)>0;
 var usedAmt=(me.leadUsedAmt!=null?me.leadUsedAmt:(me.leadsUsed||0)*300);
 lead=(me.leadDep||0)-usedAmt;
@@ -133,7 +145,8 @@ cats=me.services||[];work=me.work||0;comm=Math.round(work*.1);calcLead();
 $('welcome').innerText='Welcome, '+me.name;$('pName').innerText=me.name;
 $('pMobile').innerText=me.mobile;$('pCity').innerText=me.city;
 $('myServ').innerText=myServText();$('pServ').innerText=myServText();
-var p=localStorage.getItem('q_pic_'+myMobile);if(p)setPic(p);
+if(me.profilePhoto)setPic(me.profilePhoto);
+else{var p=localStorage.getItem('q_pic_'+myMobile);if(p)setPic(p);}
 $('otpBox').style.display='none';$('loginBox').style.display='none';upd();earn();
 $('homeBox').style.display='block';$('nav').style.display='flex';
 listenLeads();setupPush();checkPerms();updateStatusLabel();
@@ -157,6 +170,16 @@ var c=document.createElement('canvas');c.width=c.height=300;var x=c.getContext('
 var z=Math.min(im.width,im.height);x.drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,300,300);
 var d=c.toDataURL('image/jpeg',.8);try{localStorage.setItem('q_pic_'+myMobile,d);}catch(err){}setPic(d);};
 im.src=e.target.result;};r.readAsDataURL(inp.files[0]);}
+function camPhoto(inp,key,btnId,imgId,label){if(!inp.files[0])return;
+var r=new FileReader();r.onload=function(e){var im=new Image();im.onload=function(){
+var max=900,sc=Math.min(1,max/Math.max(im.width,im.height));
+var c=document.createElement('canvas');
+c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+photos[key]=c.toDataURL('image/jpeg',.6);
+var t=$(imgId);t.src=photos[key];t.style.display='block';
+var b=$(btnId);b.className='new camBtn done';b.innerText='✓ '+label+' Photo Done';
+};im.src=e.target.result;};r.readAsDataURL(inp.files[0]);}
 function upd(){var used=me?(me.leadsUsed||0):0;
 $('leadBal').innerText=F(lead);$('secDep').innerText=paid?F(me.security):F(0);
 $('leadInfo').innerHTML=(paid?'':'<b>5 Free Trial Leads</b><br>')+'Leads Used: <b>'+used+'</b><br>Lead Balance: '+F(lead);
@@ -244,11 +267,20 @@ function showServ(){$('newBox').style.display='none';$('serviceBox').style.displ
 function doneServ(){if(sel.length<1)return;$('serviceBox').style.display='none';$('newBox').style.display='block';
 $('serviceBtn').innerText=sel.join(', ')+' ('+sel.length+'/5)';}
 async function createA(){var n=$('name').value.trim(),m=$('mobile').value.trim(),h=$('homeAddress').value.trim(),
-s=$('shopAddress').value.trim(),c=$('city').value.trim();
-if(!n||m.length!==10||sel.length<1||!h||!c){alert('Please fill in all the details.');return;}
+s=$('shopAddress').value.trim(),c=$('city').value.trim(),
+ad=$('aadhaar').value.trim(),pan=$('pan').value.trim().toUpperCase();
+if(!n||m.length!==10){alert('Please fill your name and 10 digit mobile number.');return;}
+if(ad.length!==12){alert('Please enter your 12 digit Aadhaar number.');return;}
+if(pan.length!==10){alert('Please enter your 10 digit PAN number.');return;}
+if(sel.length<1||!h||!c){alert('Please select service and fill home address and city.');return;}
+if(!photos.profile){alert('Please take your profile photo from camera.');return;}
+if(!photos.aadhaar){alert('Please take your Aadhaar card photo from camera.');return;}
+if(!photos.pan){alert('Please take your PAN card photo from camera.');return;}
 try{var old=await db.collection('partners').doc(m).get();
 if(old.exists){alert('This mobile number is already registered. Please log in.');return;}
 await db.collection('partners').doc(m).set({name:n,mobile:m,home:h,shop:s,city:c,services:sel,
+aadhaar:ad,pan:pan,profilePhoto:photos.profile,aadhaarPhoto:photos.aadhaar,
+panPhoto:photos.pan,licensePhoto:photos.license||'',
 status:'pending',security:0,leadDep:0,leadsUsed:0,leadUsedAmt:0,work:0,commPaid:0,online:false,testing:false,created:Date.now()});
 myMobile=m;$('newBox').style.display='none';$('waitBox').style.display='block';
 }catch(e){alert('Something went wrong. Please try again.');}}
@@ -335,7 +367,7 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <div class="payRow"><span>Limit Remaining</span><b id="eLeft">Rs. 3,000</b></div></div>
 <div class="tab" id="tabProfile"><h2>Profile</h2>
 <img id="pic" onclick="document.getElementById('picInput').click()">
-<input type="file" id="picInput" accept="image/*" style="display:none" onchange="uploadPic(this)">
+<input type="file" id="picInput" accept="image/*" capture="user" style="display:none" onchange="uploadPic(this)">
 <div class="sub" id="picText">Please tap to upload your photo (one time only)</div>
 <div id="pName">Partner</div><div id="pServ">-</div>
 <div class="payRow" style="margin-top:18px"><span>Mobile</span><b id="pMobile">-</b></div>
@@ -365,6 +397,20 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <input id="homeAddress" placeholder="Home Address">
 <input id="shopAddress" placeholder="Shop Address (Optional)">
 <input id="city" placeholder="City">
+<input type="tel" id="aadhaar" maxlength="12" placeholder="Aadhaar Number (12 digit)">
+<input id="pan" maxlength="10" placeholder="PAN Number" style="text-transform:uppercase">
+<button class="new camBtn" id="profileBtn" onclick="document.getElementById('profileCam').click()">📷 Profile Photo (Camera)</button>
+<input type="file" id="profileCam" accept="image/*" capture="user" style="display:none" onchange="camPhoto(this,'profile','profileBtn','profileImg','Profile')">
+<img class="thumb" id="profileImg">
+<button class="new camBtn" id="aadhaarBtn" onclick="document.getElementById('aadhaarCam').click()">📷 Aadhaar Card Photo (Camera)</button>
+<input type="file" id="aadhaarCam" accept="image/*" capture="environment" style="display:none" onchange="camPhoto(this,'aadhaar','aadhaarBtn','aadhaarImg','Aadhaar')">
+<img class="thumb" id="aadhaarImg">
+<button class="new camBtn" id="panBtn" onclick="document.getElementById('panCam').click()">📷 PAN Card Photo (Camera)</button>
+<input type="file" id="panCam" accept="image/*" capture="environment" style="display:none" onchange="camPhoto(this,'pan','panBtn','panImg','PAN')">
+<img class="thumb" id="panImg">
+<button class="new camBtn" id="licenseBtn" onclick="document.getElementById('licenseCam').click()">📷 Driving License Photo (Optional)</button>
+<input type="file" id="licenseCam" accept="image/*" capture="environment" style="display:none" onchange="camPhoto(this,'license','licenseBtn','licenseImg','License')">
+<img class="thumb" id="licenseImg">
 <button onclick="createA()">Create Account</button>
 <button class="new" onclick="showLogin()">Back to Login</button></div>
 <div class="box" id="waitBox"><h2>Please Wait</h2>
