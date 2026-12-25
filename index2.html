@@ -54,7 +54,14 @@ button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gra
 .tab{display:none}#tabHome{display:block}
 #pic{width:110px;height:110px;border-radius:50%;border:2px solid #f6d47c;object-fit:cover;background:rgba(0,0,0,.3)}
 #pName{font-size:24px;font-family:Georgia,serif;color:#fff3d6}#pServ{color:#f6d47c;margin-top:4px}
-#leadPop{display:none;position:fixed;left:14px;right:14px;top:14px;z-index:999;background:#fff3d6;color:#2a1605;border-radius:18px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.5);text-align:left}
+#leadPop{display:none;position:fixed;left:14px;right:14px;top:14px;z-index:999;background:rgba(43,26,18,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff3d6;border:1.5px solid rgba(246,212,124,.85);border-radius:20px;padding:18px;box-shadow:0 10px 35px rgba(0,0,0,.55);text-align:left}
+#leadPop b{color:#f6d47c;font-family:Georgia,serif;letter-spacing:1px}
+#leadPopText{margin:10px 0 4px;font-size:16px;line-height:1.55;white-space:pre-line;color:#fff3d6}
+.popBtns{display:flex;gap:12px;margin-top:14px}
+.popBtns button{flex:1;margin:0;padding:15px 6px;font-size:16px}
+#leadReject{background:transparent;color:#ff9a9a;border:1.5px solid rgba(255,107,107,.9)}
+#permBox{display:none;position:fixed;inset:0;z-index:1000;background:rgba(20,10,2,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:30% 32px 0;text-align:center;box-sizing:border-box}
+#permBox .sub{line-height:1.6}
 </style>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyAm-6R85DjHjSdTXUcQQ4F1Pth5WCOLPBw",authDomain:"quiq-partner.firebaseapp.com",projectId:"quiq-partner",storageBucket:"quiq-partner.firebasestorage.app",messagingSenderId:"661870531462",appId:"1:661870531462:web:a927a9afce40fb65581207"});
@@ -80,6 +87,27 @@ var token=await messaging.getToken({vapidKey:'BKRvc9PzMrc3MyX__jKX-ZFPLo2CtgKG52
 if(token)await db.collection('partners').doc(myMobile).update({fcmToken:token,fcmUpdated:Date.now()});
 messaging.onMessage(function(payload){checkLeadPop();});
 }catch(e){console.log('Push error',e);}}
+function askLocation(){return new Promise(function(res){
+if(!navigator.geolocation)return res(false);
+navigator.geolocation.getCurrentPosition(function(p){
+if(myMobile)db.collection('partners').doc(myMobile).update({lat:p.coords.latitude,lng:p.coords.longitude,locUpdated:Date.now()}).catch(function(){});
+res(true);},function(){res(false);},{timeout:10000});});}
+async function checkPerms(){
+var notif=('Notification' in window&&Notification.permission==='granted');
+var loc=false;
+try{if(navigator.permissions){var q=await navigator.permissions.query({name:'geolocation'});loc=(q.state==='granted');}}catch(e){}
+if(notif&&loc){$('permBox').style.display='none';return true;}
+$('permBox').style.display='block';
+$('permText').innerText='Lead alert ke liye permission jaruri hai.\n'+(notif?'✓ Notification mil gayi':'• Notification baki hai')+'\n'+(loc?'✓ Location mil gayi':'• Location baki hai');
+return false;}
+async function givePerms(){$('permBtn').innerText='Permission mang raha hai...';
+try{if('Notification' in window)await Notification.requestPermission();}catch(e){}
+await askLocation();
+var ok=await checkPerms();
+$('permBtn').innerText=ok?'Permission Do':'Phir se Permission Do';
+if(ok)setupPush();
+else $('permText').innerText+='\n\nAgar popup nahi aaya to phone Settings me QUIQ Partner khol kar Notification aur Location on karo, phir yaha wapas aao.';}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&me)checkPerms();});
 function sendOtp(){var m=$('loginMobile').value.trim();if(m.length!==10)return;myMobile=m;
 $('loginBox').style.display='none';$('otpBox').style.display='block';
 $('otpText').innerText='OTP sent to +91 '+m;}
@@ -101,7 +129,7 @@ $('myServ').innerText=myServText();$('pServ').innerText=myServText();
 var p=localStorage.getItem('q_pic_'+myMobile);if(p)setPic(p);
 $('otpBox').style.display='none';$('loginBox').style.display='none';upd();earn();
 $('homeBox').style.display='block';$('nav').style.display='flex';
-listenLeads();setupPush();
+listenLeads();setupPush();checkPerms();
 if(localStorage.getItem('q_online')==='1'&&!online)toggleOnline();else orders();
 db.collection('partners').doc(myMobile).onSnapshot(function(d){if(!d.exists)return;me=d.data();
 cats=me.services||[];$('myServ').innerText=myServText();$('pServ').innerText=myServText();
@@ -110,7 +138,7 @@ work=me.work||0;comm=Math.round(work*.1);calcLead();upd();earn();});
 function listenLeads(){db.collection('leads').where('vendorMobile','==',myMobile).onSnapshot(function(s){
 allLeads=[];s.forEach(function(d){var x=d.data();x.id=d.id;allLeads.push(x);});
 allLeads.sort(function(a,b){return (b.created||0)-(a.created||0);});
-jobs=allLeads.filter(function(x){return x.status!=='sent';});
+jobs=allLeads.filter(function(x){return x.status!=='sent'&&x.status!=='rejected';});
 orders();renderJobs();checkLeadPop();});}
 function setPic(src){$('pic').src=src;$('pic').onclick=null;$('picText').innerText='Profile photo locked';}
 function uploadPic(inp){if(!inp.files[0])return;if(localStorage.getItem('q_pic_'+myMobile))return;
@@ -136,16 +164,23 @@ if(!online){b.innerHTML='<div class="card">You are offline. Go online to see ord
 var list=allLeads.filter(function(x){return x.status==='sent';});
 b.innerHTML=list.length?list.map(function(l){return '<div class="order"><b>'+l.service+'</b><div><i class="fa-solid fa-location-dot"></i> '+l.area+'</div><div>'+l.date+'</div><div>Lead Charge: '+F(leadPrice(l))+'</div><button class="small" onclick="accept(\''+l.id+'\')">Accept Job</button></div>';}).join('')
 :'<div class="card">Abhi koi new order nahi hai.</div>';}
-async function accept(id){var l=null;
+var accepting={};
+function accept(id){if(accepting[id])return;accepting[id]=1;
+var l=null;
 for(var i=0;i<allLeads.length;i++)if(allLeads[i].id===id)l=allLeads[i];
 var price=l?leadPrice(l):300;
-if(lead<price){showPay();return;}
 stopRing();
-await db.collection('leads').doc(id).update({status:'accepted',price:price});
-await db.collection('partners').doc(myMobile).update({
+if(lead<price){accepting[id]=0;showPay();return;}
+if(l)l.status='accepted';
+orders();tab('tabJobs',$('nav').children[1]);
+db.collection('leads').doc(id).update({status:'accepted',price:price}).catch(function(e){alert('Accept error: '+e.message);});
+db.collection('partners').doc(myMobile).update({
 leadsUsed:firebase.firestore.FieldValue.increment(1),
-leadUsedAmt:firebase.firestore.FieldValue.increment(price)});
-tab('tabJobs',$('nav').children[1]);}
+leadUsedAmt:firebase.firestore.FieldValue.increment(price)}).catch(function(){});}
+function rejectLead(id){stopRing();
+for(var i=0;i<allLeads.length;i++)if(allLeads[i].id===id)allLeads[i].status='rejected';
+orders();
+db.collection('leads').doc(id).update({status:'rejected'}).catch(function(){});}
 function renderJobs(){$('todayJobs').innerText=jobs.length;
 if(!jobs.length){$('myJobs').innerHTML='<div class="card">No job accepted yet.</div>';return;}
 $('myJobs').innerHTML=jobs.map(function(j,i){
@@ -172,7 +207,7 @@ function toggleOnline(){online=!online;$('sw').className=online?'switch on':'swi
 var l=$('onlineLabel');l.innerText=online?'● Online':'● Offline';
 l.style.color=online?'#fff3d6':'#c98a4b';
 localStorage.setItem('q_online',online?'1':'0');orders();checkLeadPop();
-if(online)setupPush();else stopRing();
+if(online){setupPush();checkPerms();}else stopRing();
 if(myMobile)db.collection('partners').doc(myMobile).update({online:online});}
 async function logout(){stopRing();localStorage.removeItem('q_login_mobile');localStorage.setItem('q_online','0');
 if(myMobile)try{await db.collection('partners').doc(myMobile).update({online:false});}catch(e){}
@@ -199,13 +234,16 @@ myMobile=m;$('newBox').style.display='none';$('waitBox').style.display='block';
 }catch(e){alert('Error: '+e.message);}}
 var popId=null,seenLeads={},ringTimer=null,audioCtx=null;
 try{seenLeads=JSON.parse(localStorage.getItem('q_seen_leads')||'{}');}catch(e){}
+document.addEventListener('click',function(){try{
+if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+if(audioCtx.state==='suspended')audioCtx.resume();}catch(e){}});
 function ringOnce(){try{
 if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
 if(audioCtx.state==='suspended')audioCtx.resume();
 [0,180,360,540].forEach(function(t,i){
 var o=audioCtx.createOscillator(),g=audioCtx.createGain();
 o.type='sine';o.frequency.value=i%2?1046:1318;
-g.gain.setValueAtTime(.35,audioCtx.currentTime+t/1000);
+g.gain.setValueAtTime(.5,audioCtx.currentTime+t/1000);
 g.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+t/1000+.16);
 o.connect(g);g.connect(audioCtx.destination);
 o.start(audioCtx.currentTime+t/1000);o.stop(audioCtx.currentTime+t/1000+.17);});
@@ -225,20 +263,23 @@ popId=l.id;
 $('leadPopText').innerText=l.service+' • '+l.area+'\nLead Charge: '+F(leadPrice(l));
 $('leadPop').style.display='block';
 startRing();
-if('Notification' in window&&Notification.permission==='granted')
-new Notification('QUIQ: Nayi Lead',{body:l.service+' • '+l.area+' • '+F(leadPrice(l))});
 $('leadAccept').onclick=function(){seenLeads[l.id]=1;
 localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads));
 $('leadPop').style.display='none';popId=null;stopRing();accept(l.id);};
 $('leadReject').onclick=function(){seenLeads[l.id]=1;
 localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads));
-$('leadPop').style.display='none';popId=null;stopRing();};}
+$('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 </script></head>
 <body><div class="cover"></div>
-<div id="leadPop"><b style="font-size:19px">🔔 Nayi Lead Aayi!</b>
-<div id="leadPopText" style="margin:8px 0;font-size:15px;white-space:pre-line"></div>
-<button class="small" id="leadAccept">Accept Job ✓</button>
-<button class="small" id="leadReject" style="color:#c0392b;border-color:#c0392b">Reject</button></div>
+<div id="permBox"><h2>Permission Jaruri Hai</h2>
+<div class="sub" id="permText" style="white-space:pre-line"></div>
+<button id="permBtn" onclick="givePerms()">Permission Do</button></div>
+<div id="leadPop"><b style="font-size:20px">Nayi Lead Aayi!</b>
+<div id="leadPopText"></div>
+<div class="popBtns">
+<button id="leadReject">Reject</button>
+<button id="leadAccept">Accept Job</button>
+</div></div>
 <div class="box" id="loginBox"><h2>Existing User</h2>
 <div class="sub">Login with your mobile number</div>
 <input type="tel" id="loginMobile" maxlength="10" placeholder="Mobile Number">
