@@ -14,7 +14,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm install
-      - run: npm install @capacitor/local-notifications @capacitor/push-notifications
+      - run: npm install @capacitor/local-notifications@^6.0.0 @capacitor/push-notifications@^6.0.0
       - run: |
           mkdir -p www
           cp index2.html www/index.html
