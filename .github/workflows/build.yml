@@ -19,6 +19,14 @@ jobs:
           cp index2.html www/index.html
           cp *.png *.jpg www/ || true
       - run: npx cap add android
+      - run: |
+          for d in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+            set -- $d
+            mkdir -p android/app/src/main/res/mipmap-$1
+            convert icon-512.png -resize ${2}x${2} android/app/src/main/res/mipmap-$1/ic_launcher.png
+            cp android/app/src/main/res/mipmap-$1/ic_launcher.png android/app/src/main/res/mipmap-$1/ic_launcher_round.png
+            convert icon-512.png -resize $(( $2 * 2 ))x$(( $2 * 2 )) android/app/src/main/res/mipmap-$1/ic_launcher_foreground.png
+          done
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
