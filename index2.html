@@ -16,12 +16,13 @@ body{margin:0;font-family:sans-serif;background:url('bg.jpg') center/cover no-re
 #newBox,#homeBox,#payBox{display:none}
 #otpBox{display:none;background:transparent;padding:52% 32px 0}
 #serviceBox{display:none;flex-direction:column;overflow:hidden;padding:22px 16px;background-color:#241407;background-image:radial-gradient(rgba(246,212,124,.13) 1.5px,transparent 1.6px),radial-gradient(rgba(246,212,124,.07) 1.5px,transparent 1.6px);background-size:26px 26px,26px 26px;background-position:0 0,13px 13px}
+#jobBox{display:none;z-index:30;padding:22px 16px 100px;background-color:rgba(36,20,7,.92);background-image:radial-gradient(rgba(246,212,124,.13) 1.5px,transparent 1.6px),radial-gradient(rgba(246,212,124,.07) 1.5px,transparent 1.6px);background-size:26px 26px,26px 26px;background-position:0 0,13px 13px}
 h2{margin:4px 0 6px;font-family:Georgia,serif;font-weight:normal;letter-spacing:2px;color:#f6d47c}
 .page h2{font-size:30px}.sub{color:#f3d9a0;font-size:14px;margin-bottom:14px}
 .back{position:absolute;left:20px;top:30px;font-size:24px;color:#f6d47c}
 input{width:100%;box-sizing:border-box;padding:14px 6px;margin:10px 0;border:0;border-bottom:1.5px solid rgba(246,212,124,.75);background:transparent;color:#fff;font-size:17px;outline:none}
 input::placeholder{color:rgba(255,233,176,.75)}
-#searchBox{border:1px solid rgba(246,212,124,.6);border-radius:30px;padding:13px 18px;background:rgba(0,0,0,.18)}
+#searchBox,#jobSearch{border:1px solid rgba(246,212,124,.6);border-radius:30px;padding:13px 18px;background:rgba(0,0,0,.18)}
 #otpInput{text-align:center;font-size:30px;letter-spacing:14px}
 button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gradient(#f6d47c,#c9962e);color:#2a1605;font-size:17px;font-weight:bold;margin-top:16px}
 .new{background:transparent;color:#ffe9b0;border:1.5px solid rgba(246,212,124,.85)}
@@ -40,9 +41,10 @@ button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gra
 .service.selected .tick{display:block}
 .card{border-bottom:1px solid rgba(246,212,124,.4);padding:16px 4px;text-align:left}.card b{color:#f6d47c;font-size:20px}
 .row{display:flex;gap:12px}.row .card{flex:1;text-align:center}
-.order{border:1px solid rgba(246,212,124,.55);border-radius:16px;background:rgba(0,0,0,.28);padding:14px;margin:10px 0;text-align:left}
-.order b{color:#fff3d6;font-size:17px}
-.order div{margin-top:6px;color:#f3d9a0;font-size:14px}.order input{font-size:16px;padding:10px 6px;margin:4px 0}
+.order{border:1px solid rgba(246,212,124,.55);border-radius:14px;background:rgba(0,0,0,.28);padding:10px 12px;margin:6px 0;text-align:left}
+.order b{color:#fff3d6;font-size:15px}
+.order div{margin-top:3px;color:#f3d9a0;font-size:13px}.order input{font-size:16px;padding:10px 6px;margin:4px 0}
+.order .small{padding:8px 18px;font-size:14px;margin-top:8px}
 .total{font-size:18px;color:#fff3d6;font-weight:bold;border-top:1px solid rgba(246,212,124,.5);padding-top:10px;margin-top:10px}
 .payRow{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(246,212,124,.4);padding:16px 4px;text-align:left}
 .payRow b{color:#f6d47c;text-align:right}
@@ -79,7 +81,7 @@ button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gra
 <script>
 firebase.initializeApp({apiKey:"AIzaSyAm-6R85DjHjSdTXUcQQ4F1Pth5WCOLPBw",authDomain:"quiq-partner.firebaseapp.com",projectId:"quiq-partner",storageBucket:"quiq-partner.firebasestorage.app",messagingSenderId:"661870531462",appId:"1:661870531462:web:a927a9afce40fb65581207"});
 var db=firebase.firestore();
-var sel=[],online=false,cats=[],catList=[],lead=0,paid=false,work=0,comm=0,jobs=[],myMobile='',me=null,allLeads=[],blockedShown=false;
+var sel=[],online=false,cats=[],catList=[],lead=0,paid=false,work=0,comm=0,jobs=[],myMobile='',me=null,allLeads=[],blockedShown=false,currentJobId=null;
 var photos={profile:'',aadhaar:'',pan:'',license:''};
 var PRICE={"AC Repair":320,"Beautycian":250,"Bike repair":250,"Car ac":400,"Car repair services":450,"Carpenter":300,"Caterers & canteen":600,"Cctv installation repair":380,"Chimney":400,"Cooler":200,"Decorate & and event management":600,"Dishwasher":400,"Electracian":250,"Fridge Repair":320,"Geyser repair":280,"Home cleaning":450,"Home painting":1000,"Industrial Appliances repair":800,"Interior":1500,"Laptop Repair":450,"Mehendi":250,"Microwave oven Repair":350,"OTG repair":200,"Pest control":250,"Plumber":280,"Pop design":1200,"Sump cleaning":350,"Tailoring services":300,"Tv repair":300,"Ups":320,"Washing Machine":320,"Water purifier":280,"Welding":300};
 function F(n){return 'Rs. '+Math.round(n||0).toLocaleString('en-IN');}
@@ -239,7 +241,7 @@ function orders(){var b=$('orderList');if(!b)return;
 if(isTesting()){b.innerHTML='<div class="card">Your account is under testing. Please complete your pending work properly. New leads will start after activation.</div>';return;}
 if(!online){b.innerHTML='<div class="card">You are deactive. Please go active to view new orders.</div>';return;}
 var list=allLeads.filter(function(x){return x.status==='sent';});
-b.innerHTML=list.length?list.map(function(l){return '<div class="order"><b>'+l.service+'</b><div><i class="fa-solid fa-location-dot"></i> '+(l.area||l.addr||'-')+'</div><div>Lead aaya: '+fmtTime(l.created)+'</div><div>Customer time: '+(l.date||'-')+(l.time?' '+l.time:'')+'</div><div>Lead Charge: '+F(leadPrice(l))+'</div><button class="small" onclick="accept(\''+l.id+'\')">Accept Job</button></div>';}).join('')
+b.innerHTML=list.length?list.map(function(l){return '<div class="order"><b>'+l.service+'</b> <span style="color:#f3d9a0;font-size:13px">• '+(l.area||l.addr||'-')+'</span><div>'+fmtTime(l.created)+' • Customer: '+(l.date||'-')+(l.time?' '+l.time:'')+' • Charge: '+F(leadPrice(l))+'</div><button class="small" onclick="accept(\''+l.id+'\')">Accept Job</button></div>';}).join('')
 :'<div class="card">No new orders at the moment.</div>';}
 var accepting={};
 function accept(id){if(accepting[id]||isTesting()||isBlocked())return;accepting[id]=1;
@@ -261,34 +263,58 @@ db.collection('leads').doc(id).update({status:'rejected'}).catch(function(){});}
 function cancelJob(id){if(!confirm('Are you sure you want to cancel this job?'))return;
 for(var i=0;i<allLeads.length;i++)if(allLeads[i].id===id)allLeads[i].status='cancelled';
 jobs=allLeads.filter(function(x){return x.status!=='sent'&&x.status!=='rejected'&&x.status!=='cancelled';});
-renderJobs();
+closeJobPage();renderJobs();
 db.collection('leads').doc(id).update({status:'cancelled',cancelledAt:Date.now()})
 .catch(function(){alert('Could not cancel the job. Please try again.');});}
+function findJob(id){for(var i=0;i<jobs.length;i++)if(jobs[i].id===id)return jobs[i];return null;}
 function renderJobs(){$('todayJobs').innerText=jobs.length;
-if(!jobs.length){$('myJobs').innerHTML='<div class="card">No jobs accepted yet.</div>';return;}
-$('myJobs').innerHTML=jobs.map(function(j,i){
-var times='<div>Lead aaya: '+fmtTime(j.created)+'</div><div>Customer time: '+(j.date||'-')+(j.time?' '+j.time:'')+'</div><div>Accept kiya: '+fmtTime(j.acceptedAt)+'</div>';
-if(j.status==='done')return '<div class="order"><b>'+j.client+'</b>'+times+'<div>Service: '+j.service+'</div><div>Total Collected: '+F(j.total)+'</div><div>Status: Completed ✓</div></div>';
-var h='<div class="order"><b>'+j.service+'</b>'+times
-+'<div>Client: '+j.client+'</div><div>Phone: +91 '+j.phone+'</div><div>Address: '+j.addr+'</div>'
-+'<a class="call" href="tel:+91'+j.phone+'"><i class="fa-solid fa-phone"></i> Call Client</a>';
-if(j.status==='accepted')h+='<button class="small" onclick="setJob(\''+j.id+'\',\'started\')">Start Job</button>';
-if(j.status==='started')h+='<button class="small" onclick="setJob(\''+j.id+'\',\'finished\')">Finish Job</button>';
+var q=($('jobSearch')?$('jobSearch').value:'').trim().toLowerCase();
+var list=jobs.filter(function(j){return !q||String(j.client||'').toLowerCase().indexOf(q)>-1||String(j.id).toLowerCase().indexOf(q)>-1;});
+if(!list.length){$('myJobs').innerHTML='<div class="card">No jobs found.</div>';return;}
+$('myJobs').innerHTML=list.map(function(j){
+if(j.status==='done')return '<div class="order"><b>'+j.client+'</b><div>ID: '+j.id+'</div></div>';
+return '<div class="order"><b>'+j.client+'</b> <span style="color:#f3d9a0;font-size:13px">• '+j.service+'</span><div>ID: '+j.id+' • '+(j.area||j.addr||'-')+'</div><button class="small" onclick="openJob(\''+j.id+'\')">'+(j.status==='accepted'?'Start Job':'Open Job')+'</button></div>';}).join('');}
+function openJob(id){currentJobId=id;renderJobPage();$('jobBox').style.display='block';}
+function closeJobPage(){$('jobBox').style.display='none';currentJobId=null;}
+function renderJobPage(){var j=findJob(currentJobId);if(!j)return;
+var h='<div class="order" style="background:rgba(0,0,0,.28)"><b style="font-size:19px">'+j.service+'</b>'
++'<div>ID: '+j.id+'</div><div>Client: '+j.client+'</div><div>Phone: +91 '+j.phone+'</div><div>Address: '+j.addr+'</div>'
++'<div>Lead aaya: '+fmtTime(j.created)+'</div><div>Customer time: '+(j.date||'-')+(j.time?' '+j.time:'')+'</div>'
++'<div>Accept kiya: '+fmtTime(j.acceptedAt)+'</div>';
+if(j.startedAt)h+='<div>Start kiya: '+fmtTime(j.startedAt)+'</div>';
+if(j.finishedAt)h+='<div>Finish kiya: '+fmtTime(j.finishedAt)+'</div>';
+h+='<a class="call" href="tel:+91'+j.phone+'"><i class="fa-solid fa-phone"></i> Call Client</a></div>';
+if(j.status==='accepted')h+='<button onclick="setJob(\''+j.id+'\',\'started\')">Start Job</button>';
+if(j.status==='started')h+='<button onclick="setJob(\''+j.id+'\',\'finished\')">Finish Job</button>';
 if(j.status==='accepted'||j.status==='started')
-h+='<button class="small cancelBtn" onclick="cancelJob(\''+j.id+'\')">Cancel Job</button>';
-if(j.status==='finished')h+='<div style="margin-top:12px"><b>Payment Details</b></div>'
-+'<input type="number" id="serv'+i+'" placeholder="Service Charge" oninput="calc('+i+')">'
-+'<input type="number" id="rep'+i+'" placeholder="Repair / Material Charge" oninput="calc('+i+')">'
-+'<input type="number" id="ext'+i+'" placeholder="Extra Charge (Optional)" oninput="calc('+i+')">'
-+'<div class="total">Total Collected: <span id="tot'+i+'">Rs. 0</span></div>'
-+'<button class="small" onclick="completeJob('+i+')">Complete Job</button>';
-return h+'</div>';}).join('');}
-function setJob(id,s){db.collection('leads').doc(id).update({status:s});}
-function calc(i){var t=(+$('serv'+i).value||0)+(+$('rep'+i).value||0)+(+$('ext'+i).value||0);
-$('tot'+i).innerText=F(t);return t;}
-async function completeJob(i){var t=calc(i);if(t<=0)return;
-await db.collection('leads').doc(jobs[i].id).update({status:'done',total:t});
+h+='<button class="new cancelBtn" onclick="cancelJob(\''+j.id+'\')">Cancel Job</button>';
+if(j.status==='finished')h+='<div class="order"><b>Bill</b>'
++'<input type="number" id="billMat" placeholder="Material Charge" oninput="calcBill()">'
++'<input type="number" id="billServ" placeholder="Service Charge" oninput="calcBill()">'
++'<input type="number" id="billExt" placeholder="Extra Charge (Optional)" oninput="calcBill()">'
++'<div class="total">Total: <span id="billTot">Rs. 0</span></div></div>'
++'<button onclick="billFinal()">Bill Final</button>';
+if(j.status==='billDone')h+='<div class="order"><b>Bill Final</b><div>Material: '+F(j.material)+'</div><div>Service: '+F(j.serviceCharge)+'</div><div>Extra: '+F(j.extra)+'</div><div class="total">Total: '+F(j.total)+'</div></div>'
++'<button onclick="closeLead()">Close Lead</button>';
+$('jobDetail').innerHTML=h;}
+function setJob(id,s){var j=findJob(id),now=Date.now(),u={status:s};
+if(s==='started')u.startedAt=now;if(s==='finished')u.finishedAt=now;
+if(j){j.status=s;if(s==='started')j.startedAt=now;if(s==='finished')j.finishedAt=now;}
+renderJobs();renderJobPage();
+db.collection('leads').doc(id).update(u).catch(function(){alert('Please try again.');});}
+function calcBill(){var t=(+$('billMat').value||0)+(+$('billServ').value||0)+(+$('billExt').value||0);
+$('billTot').innerText=F(t);return t;}
+async function billFinal(){var j=findJob(currentJobId);if(!j||j.status!=='finished')return;
+var mat=+$('billMat').value||0,serv=+$('billServ').value||0,ext=+$('billExt').value||0,t=mat+serv+ext;
+if(t<=0){alert('Please enter bill amount.');return;}
+j.status='billDone';j.material=mat;j.serviceCharge=serv;j.extra=ext;j.total=t;j.billAt=Date.now();
+renderJobs();renderJobPage();
+await db.collection('leads').doc(j.id).update({status:'billDone',material:mat,serviceCharge:serv,extra:ext,total:t,billAt:j.billAt});
 await db.collection('partners').doc(myMobile).update({work:firebase.firestore.FieldValue.increment(t)});}
+async function closeLead(){var j=findJob(currentJobId);if(!j)return;
+if(!confirm('Close this lead?'))return;
+j.status='done';j.closedAt=Date.now();closeJobPage();renderJobs();
+await db.collection('leads').doc(j.id).update({status:'done',closedAt:j.closedAt});}
 function toggleOnline(){
 if(isBlocked()){showBlocked(me.blockReason);return;}
 if(!online&&isTesting()){updateStatusLabel();
@@ -410,7 +436,9 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <button id="payBtn" class="small" onclick="showPay()">Pay Deposit</button></div>
 <div class="card" style="border:0"><b>New Orders</b></div><div id="orderList"></div></div>
 <div class="tab" id="tabJobs"><h2>My Jobs</h2>
-<div class="sub">Client details, job progress and payment will appear here</div><div id="myJobs"></div></div>
+<div class="sub">Client details, job progress and payment will appear here</div>
+<input id="jobSearch" placeholder="Search by name or ID..." oninput="renderJobs()">
+<div id="myJobs"></div></div>
 <div class="tab" id="tabEarnings"><h2>Earnings</h2>
 <div class="sub">Company commission: 10%</div><div class="alert" id="alert"></div>
 <div class="payRow"><span>Total Work Amount</span><b id="eTotal">Rs. 0</b></div>
@@ -430,6 +458,9 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <div class="payRow"><span>Lead Deposit Balance<br><small>Deducted as per category price</small></span><b id="leadBal" style="font-size:24px">Rs. 0</b></div>
 <button class="new" onclick="logout()">Logout</button>
 </div></div>
+<div class="page" id="jobBox"><div class="back" onclick="closeJobPage()">←</div>
+<h2>Job Details</h2><div class="sub">Start, finish, bill and close lead here</div>
+<div id="jobDetail"></div></div>
 <div id="nav">
 <div class="active" onclick="tab('tabHome',this)"><i class="fa-solid fa-house"></i>Home</div>
 <div onclick="tab('tabJobs',this)"><i class="fa-solid fa-briefcase"></i>Jobs</div>
