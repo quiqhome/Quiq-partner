@@ -15,7 +15,7 @@ body{margin:0;font-family:sans-serif;background:url('bg.jpg') center/cover no-re
 .page{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(20,10,2,.55);padding:26px 28px 100px;overflow-y:auto;box-sizing:border-box;z-index:5;text-align:center}
 #newBox,#homeBox,#payBox{display:none}
 #otpBox{display:none;background:transparent;padding:52% 32px 0}
-#serviceBox{display:none;flex-direction:column;overflow:hidden;padding:22px 16px}
+#serviceBox{display:none;flex-direction:column;overflow:hidden;padding:22px 16px;background-color:#241407;background-image:radial-gradient(rgba(246,212,124,.13) 1.5px,transparent 1.6px),radial-gradient(rgba(246,212,124,.07) 1.5px,transparent 1.6px);background-size:26px 26px,26px 26px;background-position:0 0,13px 13px}
 h2{margin:4px 0 6px;font-family:Georgia,serif;font-weight:normal;letter-spacing:2px;color:#f6d47c}
 .page h2{font-size:30px}.sub{color:#f3d9a0;font-size:14px;margin-bottom:14px}
 .back{position:absolute;left:20px;top:30px;font-size:24px;color:#f6d47c}
@@ -29,13 +29,15 @@ button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gra
 .cancelBtn{background:transparent;color:#ffb3b3;border:1.5px solid #ff6b6b}
 .call{display:inline-block;padding:10px 24px;margin:10px 8px 0 0;border-radius:30px;background:#fff3d6;color:#2a1605;font-weight:bold;text-decoration:none}
 #count{display:inline-block;padding:7px 22px;border:1px solid rgba(246,212,124,.7);border-radius:30px;font-weight:bold;color:#ffe9b0}
-#serviceList{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin:12px 0;align-content:start}
-.service{position:relative;border:1px solid rgba(246,212,124,.45);border-radius:12px;background:rgba(0,0,0,.22);color:#ffe9b0;padding:7px 3px 6px;font-size:10px;min-height:52px;box-sizing:border-box}
-.service .icon{font-size:17px;color:#f6d47c}.service.big{grid-column:span 2;min-height:62px;font-size:14px}.service.big .icon{font-size:25px}
-.service .price{font-size:10px;font-weight:bold;margin-top:2px}
-.tick{display:none;position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:#fff3d6;color:#7a5200;font-weight:bold;line-height:22px}
-.service.selected{background:linear-gradient(#f8dc96,#d9a441);color:#2a1605;font-weight:bold}
-.service.selected .icon{color:#2a1605}.service.selected .tick{display:block}
+#serviceList{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0;align-content:start;padding:2px}
+.service{position:relative;border:1px solid rgba(246,212,124,.4);border-radius:16px;background:rgba(255,243,214,.06);backdrop-filter:blur(6px);color:#ffe9b0;padding:12px 4px 10px;font-size:11px;line-height:1.35;min-height:96px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.service .icon{width:38px;height:38px;border:1px solid rgba(246,212,124,.55);border-radius:50%;line-height:38px;font-size:16px;color:#f6d47c;margin-bottom:7px}
+.service .price{font-size:11px;font-weight:bold;color:#f6d47c;margin-top:5px}
+.tick{display:none;position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#2a1605;color:#f6d47c;font-size:12px;font-weight:bold;line-height:20px}
+.service.selected{background:linear-gradient(#f8dc96,#d9a441);color:#2a1605;font-weight:bold;border-color:#f8dc96}
+.service.selected .icon{color:#2a1605;border-color:rgba(42,22,5,.5)}
+.service.selected .price{color:#2a1605}
+.service.selected .tick{display:block}
 .card{border-bottom:1px solid rgba(246,212,124,.4);padding:16px 4px;text-align:left}.card b{color:#f6d47c;font-size:20px}
 .row{display:flex;gap:12px}.row .card{flex:1;text-align:center}
 .order{border:1px solid rgba(246,212,124,.55);border-radius:16px;background:rgba(0,0,0,.28);padding:14px;margin:10px 0;text-align:left}
@@ -79,13 +81,16 @@ firebase.initializeApp({apiKey:"AIzaSyAm-6R85DjHjSdTXUcQQ4F1Pth5WCOLPBw",authDom
 var db=firebase.firestore();
 var sel=[],online=false,cats=[],catList=[],lead=0,paid=false,work=0,comm=0,jobs=[],myMobile='',me=null,allLeads=[],blockedShown=false;
 var photos={profile:'',aadhaar:'',pan:'',license:''};
+var PRICE={"AC Repair":320,"Beautycian":250,"Bike repair":250,"Car ac":400,"Car repair services":450,"Carpenter":300,"Caterers & canteen":600,"Cctv installation repair":380,"Chimney":400,"Cooler":200,"Decorate & and event management":600,"Dishwasher":400,"Electracian":250,"Fridge Repair":320,"Geyser repair":280,"Home cleaning":450,"Home painting":1000,"Industrial Appliances repair":800,"Interior":1500,"Laptop Repair":450,"Mehendi":250,"Microwave oven Repair":350,"OTG repair":200,"Pest control":250,"Plumber":280,"Pop design":1200,"Sump cleaning":350,"Tailoring services":300,"Tv repair":300,"Ups":320,"Washing Machine":320,"Water purifier":280,"Welding":300};
 function F(n){return 'Rs. '+Math.round(n||0).toLocaleString('en-IN');}
 function $(i){return document.getElementById(i);}
-function catPrice(name){for(var i=0;i<catList.length;i++)if(catList[i].name===name)return +catList[i].price||0;return 300;}
+function catPrice(name){for(var i=0;i<catList.length;i++)if(catList[i].name===name)return +catList[i].price||0;return PRICE[name]||300;}
 function leadPrice(l){return l.price!=null?+l.price:catPrice(l.service);}
 function myServText(){return cats.map(function(s){return s+' ('+F(catPrice(s))+')';}).join(', ');}
 function isTesting(){return !!(me&&me.testing);}
 function isBlocked(){return !!(me&&me.status==='blocked');}
+function fmtTime(t){if(!t)return '-';var d=new Date(t);if(isNaN(d))return String(t);
+return d.toLocaleDateString('en-IN')+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}
 function showBlocked(reason){blockedShown=true;online=false;
 localStorage.setItem('q_online','0');stopRing();
 $('leadPop').style.display='none';$('permBox').style.display='none';
@@ -230,7 +235,7 @@ function orders(){var b=$('orderList');if(!b)return;
 if(isTesting()){b.innerHTML='<div class="card">Your account is under testing. Please complete your pending work properly. New leads will start after activation.</div>';return;}
 if(!online){b.innerHTML='<div class="card">You are deactive. Please go active to view new orders.</div>';return;}
 var list=allLeads.filter(function(x){return x.status==='sent';});
-b.innerHTML=list.length?list.map(function(l){return '<div class="order"><b>'+l.service+'</b><div><i class="fa-solid fa-location-dot"></i> '+(l.area||'-')+'</div><div>'+l.date+'</div><div>Lead Charge: '+F(leadPrice(l))+'</div><button class="small" onclick="accept(\''+l.id+'\')">Accept Job</button></div>';}).join('')
+b.innerHTML=list.length?list.map(function(l){return '<div class="order"><b>'+l.service+'</b><div><i class="fa-solid fa-location-dot"></i> '+(l.area||l.addr||'-')+'</div><div>Lead aaya: '+fmtTime(l.created)+'</div><div>Customer time: '+(l.date||'-')+(l.time?' '+l.time:'')+'</div><div>Lead Charge: '+F(leadPrice(l))+'</div><button class="small" onclick="accept(\''+l.id+'\')">Accept Job</button></div>';}).join('')
 :'<div class="card">No new orders at the moment.</div>';}
 var accepting={};
 function accept(id){if(accepting[id]||isTesting()||isBlocked())return;accepting[id]=1;
@@ -239,9 +244,9 @@ for(var i=0;i<allLeads.length;i++)if(allLeads[i].id===id)l=allLeads[i];
 var price=l?leadPrice(l):300;
 stopRing();
 if(lead<price){accepting[id]=0;showPay();return;}
-if(l)l.status='accepted';
-orders();tab('tabJobs',$('nav').children[1]);
-db.collection('leads').doc(id).update({status:'accepted',price:price}).catch(function(e){alert('Could not accept the job. Please try again.');});
+if(l){l.status='accepted';l.acceptedAt=Date.now();}
+orders();renderJobs();tab('tabJobs',$('nav').children[1]);
+db.collection('leads').doc(id).update({status:'accepted',price:price,acceptedAt:Date.now()}).catch(function(e){alert('Could not accept the job. Please try again.');});
 db.collection('partners').doc(myMobile).update({
 leadsUsed:firebase.firestore.FieldValue.increment(1),
 leadUsedAmt:firebase.firestore.FieldValue.increment(price)}).catch(function(){});}
@@ -258,8 +263,9 @@ db.collection('leads').doc(id).update({status:'cancelled',cancelledAt:Date.now()
 function renderJobs(){$('todayJobs').innerText=jobs.length;
 if(!jobs.length){$('myJobs').innerHTML='<div class="card">No jobs accepted yet.</div>';return;}
 $('myJobs').innerHTML=jobs.map(function(j,i){
-if(j.status==='done')return '<div class="order"><b>'+j.client+'</b><div>Date: '+j.date+'</div><div>Service: '+j.service+'</div><div>Total Collected: '+F(j.total)+'</div><div>Status: Completed ✓</div></div>';
-var h='<div class="order"><b>'+j.service+'</b><div>'+j.date+'</div>'
+var times='<div>Lead aaya: '+fmtTime(j.created)+'</div><div>Customer time: '+(j.date||'-')+(j.time?' '+j.time:'')+'</div><div>Accept kiya: '+fmtTime(j.acceptedAt)+'</div>';
+if(j.status==='done')return '<div class="order"><b>'+j.client+'</b>'+times+'<div>Service: '+j.service+'</div><div>Total Collected: '+F(j.total)+'</div><div>Status: Completed ✓</div></div>';
+var h='<div class="order"><b>'+j.service+'</b>'+times
 +'<div>Client: '+j.client+'</div><div>Phone: +91 '+j.phone+'</div><div>Address: '+j.addr+'</div>'
 +'<a class="call" href="tel:+91'+j.phone+'"><i class="fa-solid fa-phone"></i> Call Client</a>';
 if(j.status==='accepted')h+='<button class="small" onclick="setJob(\''+j.id+'\',\'started\')">Start Job</button>';
@@ -348,7 +354,7 @@ if(x.status==='sent'&&!seenLeads[x.id]){l=x;break;}}
 if(!l){stopRing();$('leadPop').style.display='none';popId=null;return;}
 if(popId===l.id)return;
 popId=l.id;
-$('leadPopText').innerText=l.service+(l.area?' • '+l.area:'')+'\nLead Charge: '+F(leadPrice(l));
+$('leadPopText').innerText=l.service+(l.area?' • '+l.area:'')+'\nLead aaya: '+fmtTime(l.created)+'\nCustomer time: '+(l.date||'-')+(l.time?' '+l.time:'')+'\nLead Charge: '+F(leadPrice(l));
 $('leadPop').style.display='block';
 startRing();
 $('leadAccept').onclick=function(){seenLeads[l.id]=1;
@@ -443,16 +449,16 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <input id="city" placeholder="City">
 <input type="tel" id="aadhaar" maxlength="12" placeholder="Aadhaar Number (12 digit)">
 <input id="pan" maxlength="10" placeholder="PAN Number" style="text-transform:uppercase">
-<button class="new camBtn" id="profileBtn" onclick="document.getElementById('profileCam').click()">📷 Profile Photo (Camera)</button>
+<button class="new camBtn" id="profileBtn" onclick="document.getElementById('profileCam').click()">Profile Photo (Camera)</button>
 <input type="file" id="profileCam" accept="image/*" capture="user" style="display:none" onchange="camPhoto(this,'profile','profileBtn','profileImg','Profile')">
 <img class="thumb" id="profileImg">
-<button class="new camBtn" id="aadhaarBtn" onclick="document.getElementById('aadhaarCam').click()">📷 Aadhaar Card Photo (Camera)</button>
+<button class="new camBtn" id="aadhaarBtn" onclick="document.getElementById('aadhaarCam').click()">Aadhaar Card Photo (Camera)</button>
 <input type="file" id="aadhaarCam" accept="image/*" capture="environment" style="display:none" onchange="camPhoto(this,'aadhaar','aadhaarBtn','aadhaarImg','Aadhaar')">
 <img class="thumb" id="aadhaarImg">
-<button class="new camBtn" id="panBtn" onclick="document.getElementById('panCam').click()">📷 PAN Card Photo (Camera)</button>
+<button class="new camBtn" id="panBtn" onclick="document.getElementById('panCam').click()">PAN Card Photo (Camera)</button>
 <input type="file" id="panCam" accept="image/*" capture="environment" style="display:none" onchange="camPhoto(this,'pan','panBtn','panImg','PAN')">
 <img class="thumb" id="panImg">
-<button class="new camBtn" id="licenseBtn" onclick="document.getElementById('licenseCam').click()">📷 Driving License Photo (Optional)</button>
+<button class="new camBtn" id="licenseBtn" onclick="document.getElementById('licenseCam').click()">Driving License Photo (Optional)</button>
 <input type="file" id="licenseCam" accept="image/*" capture="environment" style="display:none" onchange="camPhoto(this,'license','licenseBtn','licenseImg','License')">
 <img class="thumb" id="licenseImg">
 <button onclick="createA()">Create Account</button>
@@ -467,19 +473,12 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <input id="searchBox" placeholder="Search service..." oninput="renderServ()">
 <div id="serviceList"></div><button onclick="doneServ()">Done</button></div>
 <script>
-var services=[["Plumber","fa-wrench"],["Electrician","fa-bolt"],["AC Repair","fa-snowflake"],["Carpenter","fa-hammer"],["Painter","fa-paint-roller"],["Home Cleaning","fa-broom"],["Salon","fa-scissors"],["Tailoring","fa-shirt"],["Caterers","fa-utensils"],["Decoration","fa-gift"],["Fridge Repair","fa-box"],["Washing Machine","fa-shirt"],["Pest Control","fa-bug"],["Water Purifier","fa-droplet"],["CCTV","fa-video"],["Inverter","fa-battery-full"],["Chimney","fa-house-chimney"],["Geyser","fa-shower"],["Sofa Cleaning","fa-couch"],["Deep Cleaning","fa-spray-can-sparkles"],["RO Service","fa-faucet-drip"],["TV Repair","fa-tv"],["Fan Repair","fa-fan"],["Bathroom Cleaning","fa-toilet"],["Kitchen Cleaning","fa-kitchen-set"],["Home Shifting","fa-truck"],["Packers & Movers","fa-boxes-stacked"],["Interior Design","fa-chair"],["Tiles Work","fa-border-all"],["Welding","fa-fire-flame-curved"],["Glass Work","fa-window-maximize"],["Lock Repair","fa-key"],["Makeup Artist","fa-wand-magic-sparkles"]];
-function allServices(){var list=services.slice();
-catList.forEach(function(c){var found=false;
-for(var i=0;i<list.length;i++)if(list[i][0]===c.name)found=true;
-if(!found)list.push([c.name,"fa-screwdriver-wrench"]);});
-return list;}
+var services=[["AC Repair","fa-snowflake"],["Beautycian","fa-spa"],["Bike repair","fa-motorcycle"],["Car ac","fa-car"],["Car repair services","fa-car-side"],["Carpenter","fa-hammer"],["Caterers & canteen","fa-utensils"],["Cctv installation repair","fa-video"],["Chimney","fa-house-chimney"],["Cooler","fa-fan"],["Decorate & and event management","fa-gift"],["Dishwasher","fa-sink"],["Electracian","fa-bolt"],["Fridge Repair","fa-box"],["Geyser repair","fa-shower"],["Home cleaning","fa-broom"],["Home painting","fa-paint-roller"],["Industrial Appliances repair","fa-industry"],["Interior","fa-couch"],["Laptop Repair","fa-laptop"],["Mehendi","fa-hand"],["Microwave oven Repair","fa-box-open"],["OTG repair","fa-fire"],["Pest control","fa-bug"],["Plumber","fa-wrench"],["Pop design","fa-border-all"],["Sump cleaning","fa-water"],["Tailoring services","fa-scissors"],["Tv repair","fa-tv"],["Ups","fa-battery-full"],["Washing Machine","fa-shirt"],["Water purifier","fa-droplet"],["Welding","fa-fire-flame-curved"]];
 function renderServ(){var q=$('searchBox').value.toLowerCase(),l=$('serviceList');l.innerHTML='';
-allServices().forEach(function(s,i){if(s[0].toLowerCase().indexOf(q)===-1)return;
+services.forEach(function(s){if(s[0].toLowerCase().indexOf(q)===-1)return;
 var d=document.createElement('div');
-d.className='service'+(i<2&&q===''?' big':'')+(sel.indexOf(s[0])>-1?' selected':'');
-var has=false;for(var j=0;j<catList.length;j++)if(catList[j].name===s[0])has=true;
-d.innerHTML='<div class="tick">✓</div><div class="icon"><i class="fa-solid '+s[1]+'"></i></div><div>'+s[0]+'</div>'
-+(has?'<div class="price">'+F(catPrice(s[0]))+'</div>':'');
+d.className='service'+(sel.indexOf(s[0])>-1?' selected':'');
+d.innerHTML='<div class="tick">✓</div><div class="icon"><i class="fa-solid '+s[1]+'"></i></div><div>'+s[0]+'</div><div class="price">'+F(catPrice(s[0]))+'</div>';
 d.onclick=function(){toggleServ(s[0]);};l.appendChild(d);});
 $('count').innerText='✓ '+sel.length+'/5 Selected';}
 function toggleServ(n){var i=sel.indexOf(n);
