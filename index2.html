@@ -16,7 +16,10 @@ body{margin:0;font-family:sans-serif;background:url('bg.jpg') center/cover no-re
 #newBox,#homeBox,#payBox{display:none}
 #otpBox{display:none;background:transparent;padding:52% 32px 0}
 #serviceBox{display:none;flex-direction:column;overflow:hidden;padding:22px 16px;background-color:#241407;background-image:radial-gradient(rgba(246,212,124,.13) 1.5px,transparent 1.6px),radial-gradient(rgba(246,212,124,.07) 1.5px,transparent 1.6px);background-size:26px 26px,26px 26px;background-position:0 0,13px 13px}
-#jobBox{display:none;z-index:30;padding:22px 16px 100px;background-color:rgba(36,20,7,.92);background-image:radial-gradient(rgba(246,212,124,.13) 1.5px,transparent 1.6px),radial-gradient(rgba(246,212,124,.07) 1.5px,transparent 1.6px);background-size:26px 26px,26px 26px;background-position:0 0,13px 13px}
+#jobBox{display:none;z-index:30;padding:22px 16px 100px;background-color:rgba(36,20,7,.55);background-image:radial-gradient(rgba(246,212,124,.13) 1.5px,transparent 1.6px),radial-gradient(rgba(246,212,124,.07) 1.5px,transparent 1.6px);background-size:26px 26px,26px 26px;background-position:0 0,13px 13px}
+#confirmBox{display:none;position:fixed;inset:0;z-index:1500;background:rgba(20,10,2,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:55% 32px 0;text-align:center;box-sizing:border-box}
+#confirmBox .inner{border:1.5px solid rgba(246,212,124,.85);border-radius:20px;background:rgba(43,26,18,.92);padding:22px 18px}
+#confirmText{font-size:19px;color:#fff3d6;font-family:Georgia,serif;letter-spacing:1px}
 h2{margin:4px 0 6px;font-family:Georgia,serif;font-weight:normal;letter-spacing:2px;color:#f6d47c}
 .page h2{font-size:30px}.sub{color:#f3d9a0;font-size:14px;margin-bottom:14px}
 .back{position:absolute;left:20px;top:30px;font-size:24px;color:#f6d47c}
@@ -81,11 +84,15 @@ button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gra
 <script>
 firebase.initializeApp({apiKey:"AIzaSyAm-6R85DjHjSdTXUcQQ4F1Pth5WCOLPBw",authDomain:"quiq-partner.firebaseapp.com",projectId:"quiq-partner",storageBucket:"quiq-partner.firebasestorage.app",messagingSenderId:"661870531462",appId:"1:661870531462:web:a927a9afce40fb65581207"});
 var db=firebase.firestore();
-var sel=[],online=false,cats=[],catList=[],lead=0,paid=false,work=0,comm=0,jobs=[],myMobile='',me=null,allLeads=[],blockedShown=false,currentJobId=null;
+var sel=[],online=false,cats=[],catList=[],lead=0,paid=false,work=0,comm=0,jobs=[],myMobile='',me=null,allLeads=[],blockedShown=false,currentJobId=null,confirmFn=null;
 var photos={profile:'',aadhaar:'',pan:'',license:''};
 var PRICE={"AC Repair":320,"Beautycian":250,"Bike repair":250,"Car ac":400,"Car repair services":450,"Carpenter":300,"Caterers & canteen":600,"Cctv installation repair":380,"Chimney":400,"Cooler":200,"Decorate & and event management":600,"Dishwasher":400,"Electracian":250,"Fridge Repair":320,"Geyser repair":280,"Home cleaning":450,"Home painting":1000,"Industrial Appliances repair":800,"Interior":1500,"Laptop Repair":450,"Mehendi":250,"Microwave oven Repair":350,"OTG repair":200,"Pest control":250,"Plumber":280,"Pop design":1200,"Sump cleaning":350,"Tailoring services":300,"Tv repair":300,"Ups":320,"Washing Machine":320,"Water purifier":280,"Welding":300};
 function F(n){return 'Rs. '+Math.round(n||0).toLocaleString('en-IN');}
 function $(i){return document.getElementById(i);}
+function leadId(j){return j.qid||'Q----';}
+function askConfirm(text,fn){confirmFn=fn;$('confirmText').innerText=text;$('confirmBox').style.display='block';}
+function confirmNo(){$('confirmBox').style.display='none';confirmFn=null;}
+function confirmYes(){$('confirmBox').style.display='none';var f=confirmFn;confirmFn=null;if(f)f();}
 function catPrice(name){for(var i=0;i<catList.length;i++)if(catList[i].name===name)return +catList[i].price||0;return PRICE[name]||300;}
 function leadPrice(l){return l.price!=null?+l.price:catPrice(l.service);}
 function myServText(){return cats.map(function(s){return s+' ('+F(catPrice(s))+')';}).join(', ');}
@@ -241,7 +248,7 @@ function orders(){var b=$('orderList');if(!b)return;
 if(isTesting()){b.innerHTML='<div class="card">Your account is under testing. Please complete your pending work properly. New leads will start after activation.</div>';return;}
 if(!online){b.innerHTML='<div class="card">You are deactive. Please go active to view new orders.</div>';return;}
 var list=allLeads.filter(function(x){return x.status==='sent';});
-b.innerHTML=list.length?list.map(function(l){return '<div class="order"><b>'+l.service+'</b> <span style="color:#f3d9a0;font-size:13px">• '+(l.area||l.addr||'-')+'</span><div>'+fmtTime(l.created)+' • Customer: '+(l.date||'-')+(l.time?' '+l.time:'')+' • Charge: '+F(leadPrice(l))+'</div><button class="small" onclick="accept(\''+l.id+'\')">Accept Job</button></div>';}).join('')
+b.innerHTML=list.length?list.map(function(l){return '<div class="order"><b>'+l.service+'</b> <span style="color:#f3d9a0;font-size:13px">• '+(l.area||l.addr||'-')+'</span><div>'+leadId(l)+' • '+fmtTime(l.created)+' • Customer: '+(l.date||'-')+(l.time?' '+l.time:'')+' • Charge: '+F(leadPrice(l))+'</div><button class="small" onclick="accept(\''+l.id+'\')">Accept Job</button></div>';}).join('')
 :'<div class="card">No new orders at the moment.</div>';}
 var accepting={};
 function accept(id){if(accepting[id]||isTesting()||isBlocked())return;accepting[id]=1;
@@ -260,25 +267,25 @@ function rejectLead(id){stopRing();
 for(var i=0;i<allLeads.length;i++)if(allLeads[i].id===id)allLeads[i].status='rejected';
 orders();
 db.collection('leads').doc(id).update({status:'rejected'}).catch(function(){});}
-function cancelJob(id){if(!confirm('Are you sure you want to cancel this job?'))return;
+function cancelJob(id){askConfirm('Cancel this job?',function(){
 for(var i=0;i<allLeads.length;i++)if(allLeads[i].id===id)allLeads[i].status='cancelled';
 jobs=allLeads.filter(function(x){return x.status!=='sent'&&x.status!=='rejected'&&x.status!=='cancelled';});
 closeJobPage();renderJobs();
 db.collection('leads').doc(id).update({status:'cancelled',cancelledAt:Date.now()})
-.catch(function(){alert('Could not cancel the job. Please try again.');});}
+.catch(function(){alert('Could not cancel the job. Please try again.');});});}
 function findJob(id){for(var i=0;i<jobs.length;i++)if(jobs[i].id===id)return jobs[i];return null;}
 function renderJobs(){$('todayJobs').innerText=jobs.length;
 var q=($('jobSearch')?$('jobSearch').value:'').trim().toLowerCase();
-var list=jobs.filter(function(j){return !q||String(j.client||'').toLowerCase().indexOf(q)>-1||String(j.id).toLowerCase().indexOf(q)>-1;});
+var list=jobs.filter(function(j){return !q||String(j.client||'').toLowerCase().indexOf(q)>-1||leadId(j).toLowerCase().indexOf(q)>-1;});
 if(!list.length){$('myJobs').innerHTML='<div class="card">No jobs found.</div>';return;}
 $('myJobs').innerHTML=list.map(function(j){
-if(j.status==='done')return '<div class="order"><b>'+j.client+'</b><div>ID: '+j.id+'</div></div>';
-return '<div class="order"><b>'+j.client+'</b> <span style="color:#f3d9a0;font-size:13px">• '+j.service+'</span><div>ID: '+j.id+' • '+(j.area||j.addr||'-')+'</div><button class="small" onclick="openJob(\''+j.id+'\')">'+(j.status==='accepted'?'Start Job':'Open Job')+'</button></div>';}).join('');}
+if(j.status==='done')return '<div class="order"><b>'+j.client+'</b><div>ID: '+leadId(j)+'</div></div>';
+return '<div class="order"><b>'+j.client+'</b> <span style="color:#f3d9a0;font-size:13px">• '+j.service+'</span><div>ID: '+leadId(j)+' • '+(j.area||j.addr||'-')+'</div><button class="small" onclick="openJob(\''+j.id+'\')">'+(j.status==='accepted'?'Start Job':'Open Job')+'</button></div>';}).join('');}
 function openJob(id){currentJobId=id;renderJobPage();$('jobBox').style.display='block';}
 function closeJobPage(){$('jobBox').style.display='none';currentJobId=null;}
 function renderJobPage(){var j=findJob(currentJobId);if(!j)return;
 var h='<div class="order" style="background:rgba(0,0,0,.28)"><b style="font-size:19px">'+j.service+'</b>'
-+'<div>ID: '+j.id+'</div><div>Client: '+j.client+'</div><div>Phone: +91 '+j.phone+'</div><div>Address: '+j.addr+'</div>'
++'<div>ID: '+leadId(j)+'</div><div>Client: '+j.client+'</div><div>Phone: +91 '+j.phone+'</div><div>Address: '+j.addr+'</div>'
 +'<div>Lead aaya: '+fmtTime(j.created)+'</div><div>Customer time: '+(j.date||'-')+(j.time?' '+j.time:'')+'</div>'
 +'<div>Accept kiya: '+fmtTime(j.acceptedAt)+'</div>';
 if(j.startedAt)h+='<div>Start kiya: '+fmtTime(j.startedAt)+'</div>';
@@ -311,10 +318,10 @@ j.status='billDone';j.material=mat;j.serviceCharge=serv;j.extra=ext;j.total=t;j.
 renderJobs();renderJobPage();
 await db.collection('leads').doc(j.id).update({status:'billDone',material:mat,serviceCharge:serv,extra:ext,total:t,billAt:j.billAt});
 await db.collection('partners').doc(myMobile).update({work:firebase.firestore.FieldValue.increment(t)});}
-async function closeLead(){var j=findJob(currentJobId);if(!j)return;
-if(!confirm('Close this lead?'))return;
+function closeLead(){var j=findJob(currentJobId);if(!j)return;
+askConfirm('Close this lead?',async function(){
 j.status='done';j.closedAt=Date.now();closeJobPage();renderJobs();
-await db.collection('leads').doc(j.id).update({status:'done',closedAt:j.closedAt});}
+await db.collection('leads').doc(j.id).update({status:'done',closedAt:j.closedAt});});}
 function toggleOnline(){
 if(isBlocked()){showBlocked(me.blockReason);return;}
 if(!online&&isTesting()){updateStatusLabel();
@@ -384,7 +391,7 @@ if(x.status==='sent'&&!seenLeads[x.id]){l=x;break;}}
 if(!l){stopRing();$('leadPop').style.display='none';popId=null;return;}
 if(popId===l.id)return;
 popId=l.id;
-$('leadPopText').innerText=l.service+(l.area?' • '+l.area:'')+'\nLead aaya: '+fmtTime(l.created)+'\nCustomer time: '+(l.date||'-')+(l.time?' '+l.time:'')+'\nLead Charge: '+F(leadPrice(l));
+$('leadPopText').innerText=l.service+(l.area?' • '+l.area:'')+'\nID: '+leadId(l)+'\nLead aaya: '+fmtTime(l.created)+'\nCustomer time: '+(l.date||'-')+(l.time?' '+l.time:'')+'\nLead Charge: '+F(leadPrice(l));
 $('leadPop').style.display='block';
 startRing();
 $('leadAccept').onclick=function(){seenLeads[l.id]=1;
@@ -395,6 +402,12 @@ localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads));
 $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 </script></head>
 <body><div class="cover"></div>
+<div id="confirmBox"><div class="inner">
+<div id="confirmText">Close this lead?</div>
+<div class="popBtns">
+<button id="leadReject" onclick="confirmNo()">No</button>
+<button onclick="confirmYes()">Yes</button>
+</div></div></div>
 <div id="blockedBox"><div class="inner">
 <div class="icon"><i class="fa-solid fa-ban"></i></div>
 <h2>Account Blocked</h2>
