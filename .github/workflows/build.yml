@@ -29,8 +29,10 @@ jobs:
             "listenLeads();setupPush();checkPerms();updateStatusLabel();\nif(isNative())db.collection('partners').doc(myMobile).update({fcmToken:'',nativeApp:true}).catch(function(){});")
           s=s.replace("channelId:'leads',",
             "channelId:'leads',smallIcon:'ic_stat_icon',iconColor:'#c9962e',")
+          s=s.replace("function listenLeads(){",
+            "function listenLeads(){if(window._ll)return;window._ll=1;")
           p.write_text(s)
-          print('patched', 'nativeApp' in s, 'ic_stat_icon' in s)
+          print('patched', 'nativeApp' in s, 'ic_stat_icon' in s, '_ll' in s)
           PY
       - run: npx cap add android
       - run: sudo apt-get update && sudo apt-get install -y imagemagick
@@ -45,7 +47,7 @@ jobs:
           for d in "mdpi 24" "hdpi 36" "xhdpi 48" "xxhdpi 72" "xxxhdpi 96"; do
             set -- $d
             mkdir -p android/app/src/main/res/drawable-$1
-            convert ic_stat_icon.png -resize ${2}x${2} android/app/src/main/res/drawable-$1/ic_stat_icon.png
+            convert ic_stat_icon.png \( +clone -colorspace Gray \) -alpha off -compose CopyOpacity -composite -fill white -colorize 100 -resize ${2}x${2} android/app/src/main/res/drawable-$1/ic_stat_icon.png
           done
           convert -size 1080x1920 xc:black \( icon-512.png -resize 640x640 \) -gravity center -composite splash_full.png
           for f in $(find android/app/src/main/res -name 'splash.png'); do
