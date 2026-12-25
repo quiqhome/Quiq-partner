@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head>
-<link rel="manifest" href="/manifest-partner.json"><meta name="theme-color" content="#2b1a12"><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js')</script>
+<link rel="manifest" href="/manifest-partner.json"><meta name="theme-color" content="#2b1a12"><script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0&&!window.Capacitor)navigator.serviceWorker.register('/sw.js').catch(function(){})</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -89,6 +89,7 @@ function leadPrice(l){return l.price!=null?+l.price:catPrice(l.service);}
 function myServText(){return cats.map(function(s){return s+' ('+F(catPrice(s))+')';}).join(', ');}
 function isTesting(){return !!(me&&me.testing);}
 function isBlocked(){return !!(me&&me.status==='blocked');}
+function isNative(){return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());}
 function fmtTime(t){if(!t)return '-';var d=new Date(t);if(isNaN(d))return String(t);
 return d.toLocaleDateString('en-IN')+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}
 function showBlocked(reason){blockedShown=true;online=false;
@@ -112,6 +113,7 @@ if(me){$('myServ').innerText=myServText();$('pServ').innerText=myServText();}
 if($('serviceBox').style.display==='flex')renderServ();
 orders();});
 async function setupPush(){try{
+if(isNative())return;
 if(!myMobile||!('Notification' in window)||!('serviceWorker' in navigator))return;
 if(Notification.permission!=='granted')return;
 var reg=await navigator.serviceWorker.register('/firebase-messaging-sw.js',{scope:'/firebase-cloud-messaging-push-scope'});
@@ -128,6 +130,8 @@ navigator.geolocation.getCurrentPosition(function(p){
 if(myMobile)db.collection('partners').doc(myMobile).update({lat:p.coords.latitude,lng:p.coords.longitude,locUpdated:Date.now()}).catch(function(){});
 if(!done){done=true;res(true);}},function(){if(!done){done=true;res(false);}},{timeout:5000});});}
 async function checkPerms(){if(blockedShown)return false;
+if(isNative()){$('permBox').style.display='none';askLocation();
+if(typeof initNativeNotif==='function')initNativeNotif();return true;}
 var notif=('Notification' in window&&Notification.permission==='granted');
 if(notif||localStorage.getItem('q_perm_skip')==='1'){
 $('permBox').style.display='none';askLocation();setupPush();return true;}
@@ -487,56 +491,42 @@ var savedMobile=localStorage.getItem('q_login_mobile');
 if(savedMobile&&savedMobile.length===10){myMobile=savedMobile;
 $('otpInput').value='1234';verifyOtp();}
 </script>
-  <script>
-// ===== Native Notification Accept / Reject =====
-var notifiedLeads={};
+<script>
+// ===== Native Notification Accept / Reject (fixed) =====
+var notifiedLeads={},nativeInitDone=false;
 try{notifiedLeads=JSON.parse(localStorage.getItem('q_notified')||'{}');}catch(e){}
 function saveNotified(){localStorage.setItem('q_notified',JSON.stringify(notifiedLeads));}
 function capPlugin(n){return window.Capacitor&&Capacitor.Plugins?Capacitor.Plugins[n]:null;}
 async function initNativeNotif(){
-  var LN=capPlugin('LocalNotifications'),PN=capPlugin('PushNotifications');
-  if(LN){
-    try{
-      await LN.requestPermissions();
-      await LN.createChannel({id:'leads',name:'New Leads',importance:5,visibility:1,vibration:true,sound:'default'});
-      await LN.registerActionTypes({types:[{id:'LEAD',actions:[
-        {id:'accept',title:'Accept Job'},
-        {id:'reject',title:'Reject',destructive:true}
-      ]}]});
-      LN.addListener('localNotificationActionPerformed',function(e){
-        var id=e.notification&&e.notification.extra&&e.notification.extra.leadId;
-        if(!id)return;
-        seenLeads[id]=1;localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads));
-        stopRing();
-        if(e.actionId==='accept')accept(id);
-        else if(e.actionId==='reject')rejectLead(id);
-      });
-    }catch(e){console.log(e);}
-  }
-  if(PN){
-    try{
-      var p=await PN.requestPermissions();
-      if(p.receive==='granted'){
-        await PN.register();
-        PN.addListener('registration',function(t){
-          if(myMobile)db.collection('partners').doc(myMobile).update({fcmTokenNative:t.value,fcmUpdated:Date.now()});
-        });
-        PN.addListener('pushNotificationReceived',function(){checkLeadPop();});
-        PN.addListener('pushNotificationActionPerformed',function(e){
-          var d=e.notification&&e.notification.data||{};
-          if(d.leadId&&e.actionId==='accept')accept(d.leadId);
-          else if(d.leadId&&e.actionId==='reject')rejectLead(d.leadId);
-          else checkLeadPop();
-        });
-      }
-    }catch(e){console.log(e);}
-  }
+  if(nativeInitDone||!isNative())return;
+  nativeInitDone=true;
+  var LN=capPlugin('LocalNotifications');
+  if(!LN)return;
+  try{
+    var perm=await LN.checkPermissions();
+    if(perm.display!=='granted')perm=await LN.requestPermissions();
+    if(perm.display!=='granted')return;
+    await LN.createChannel({id:'leads',name:'New Leads',description:'New lead alerts',importance:5,visibility:1,vibration:true});
+    await LN.registerActionTypes({types:[{id:'LEAD',actions:[
+      {id:'accept',title:'Accept Job'},
+      {id:'reject',title:'Reject',destructive:true}
+    ]}]});
+    await LN.addListener('localNotificationActionPerformed',function(e){
+      var id=e.notification&&e.notification.extra&&e.notification.extra.leadId;
+      if(!id)return;
+      seenLeads[id]=1;localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads));
+      stopRing();
+      if(e.actionId==='accept')accept(id);
+      else if(e.actionId==='reject')rejectLead(id);
+    });
+  }catch(e){console.log('LocalNotifications error',e);}
 }
 async function showNativeNotif(l){
   var LN=capPlugin('LocalNotifications');
   if(!LN||notifiedLeads[l.id])return;
   notifiedLeads[l.id]=1;saveNotified();
   var nid=0;for(var i=0;i<l.id.length;i++)nid=(nid*31+l.id.charCodeAt(i))%100000000;
+  if(nid===0)nid=1;
   try{await LN.schedule({notifications:[{
     id:nid,
     title:'New Lead Received!',
@@ -552,7 +542,5 @@ setInterval(function(){
     if(allLeads[i].status==='sent'&&!seenLeads[allLeads[i].id])showNativeNotif(allLeads[i]);
   }
 },2000);
-document.addEventListener('click',function(){initNativeNotif();},{once:true});
-setTimeout(initNativeNotif,3000);
-  </script>
+</script>
 </body></html>
