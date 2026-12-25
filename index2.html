@@ -66,11 +66,18 @@ button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gra
 .camBtn{margin-top:10px;font-size:15px;padding:13px}
 .camBtn.done{background:linear-gradient(#b7e4a8,#6fbf5a);color:#123005;border:0}
 .thumb{display:none;width:100%;max-height:180px;object-fit:cover;border-radius:14px;border:1.5px solid rgba(246,212,124,.7);margin-top:8px}
+#blockedBox{display:none;position:fixed;inset:0;z-index:2000;background:url('bg.jpg') center/cover no-repeat;padding:34% 32px 0;text-align:center;box-sizing:border-box}
+#blockedBox:before{content:'';position:absolute;inset:0;background:rgba(20,10,2,.55)}
+#blockedBox .inner{position:relative;z-index:2}
+#blockedBox .icon{font-size:52px;color:#ff9a9a;margin-bottom:10px}
+#blockedBox h2{font-size:30px;color:#ffb3b3}
+#blockReason{border:1px solid rgba(255,107,107,.7);border-radius:16px;background:rgba(0,0,0,.28);padding:16px;margin:16px 0;text-align:left;color:#ffd6d6;font-size:15px;line-height:1.6;white-space:pre-line}
+#blockReason b{color:#ffb3b3}
 </style>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyAm-6R85DjHjSdTXUcQQ4F1Pth5WCOLPBw",authDomain:"quiq-partner.firebaseapp.com",projectId:"quiq-partner",storageBucket:"quiq-partner.firebasestorage.app",messagingSenderId:"661870531462",appId:"1:661870531462:web:a927a9afce40fb65581207"});
 var db=firebase.firestore();
-var sel=[],online=false,cats=[],catList=[],lead=0,paid=false,work=0,comm=0,jobs=[],myMobile='',me=null,allLeads=[];
+var sel=[],online=false,cats=[],catList=[],lead=0,paid=false,work=0,comm=0,jobs=[],myMobile='',me=null,allLeads=[],blockedShown=false;
 var photos={profile:'',aadhaar:'',pan:'',license:''};
 function F(n){return 'Rs. '+Math.round(n||0).toLocaleString('en-IN');}
 function $(i){return document.getElementById(i);}
@@ -78,6 +85,17 @@ function catPrice(name){for(var i=0;i<catList.length;i++)if(catList[i].name===na
 function leadPrice(l){return l.price!=null?+l.price:catPrice(l.service);}
 function myServText(){return cats.map(function(s){return s+' ('+F(catPrice(s))+')';}).join(', ');}
 function isTesting(){return !!(me&&me.testing);}
+function isBlocked(){return !!(me&&me.status==='blocked');}
+function showBlocked(reason){blockedShown=true;online=false;
+localStorage.setItem('q_online','0');stopRing();
+$('leadPop').style.display='none';$('permBox').style.display='none';
+$('loginBox').style.display='none';$('otpBox').style.display='none';
+$('waitBox').style.display='none';$('newBox').style.display='none';
+$('homeBox').style.display='none';$('payBox').style.display='none';
+$('nav').style.display='none';
+$('blockReason').innerHTML='<b>Reason:</b>\n'+String(reason||'Please contact QUIQ team.').replace(/</g,'&lt;');
+$('blockedBox').style.display='block';}
+function hideBlocked(){blockedShown=false;$('blockedBox').style.display='none';}
 function updateStatusLabel(){var l=$('onlineLabel');if(!l)return;
 $('sw').className=online&&!isTesting()?'switch on':'switch';
 if(isTesting()){l.innerText='● Deactive (Testing)';l.style.color='#ffb3b3';}
@@ -103,7 +121,7 @@ if(!navigator.geolocation)return res(false);
 navigator.geolocation.getCurrentPosition(function(p){
 if(myMobile)db.collection('partners').doc(myMobile).update({lat:p.coords.latitude,lng:p.coords.longitude,locUpdated:Date.now()}).catch(function(){});
 res(true);},function(){res(false);},{timeout:10000});});}
-async function checkPerms(){
+async function checkPerms(){if(blockedShown)return false;
 var notif=('Notification' in window&&Notification.permission==='granted');
 var loc=false;
 try{if(navigator.permissions){var q=await navigator.permissions.query({name:'geolocation'});loc=(q.state==='granted');}}catch(e){}
@@ -118,12 +136,14 @@ var ok=await checkPerms();
 $('permBtn').innerText=ok?'Allow Permission':'Allow Permission Again';
 if(ok)setupPush();
 else $('permText').innerText+='\n\nIf no popup appears, please open QUIQ Partner in your phone Settings, turn on Notification and Location, then return here.';}
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&me)checkPerms();});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&me&&!blockedShown)checkPerms();});
 async function sendOtp(){var m=$('loginMobile').value.trim();
 if(m.length!==10){alert('Please enter your 10 digit mobile number.');return;}
 try{var doc=await db.collection('partners').doc(m).get();
 if(!doc.exists){alert('Your number is not registered. Please register first using New User.');return;}
-var st=doc.data().status;
+var d=doc.data(),st=d.status;
+if(st==='blocked'){myMobile=m;me=d;localStorage.setItem('q_login_mobile',m);
+showBlocked(d.blockReason);watchMe();return;}
 if(st==='pending'){alert('Your account is under review. Please wait for admin approval.');return;}
 if(st!=='approved'){alert('Your account is not approved. Please contact QUIQ team.');return;}
 myMobile=m;
@@ -134,12 +154,26 @@ function calcLead(){paid=(me.security||0)>0;
 var usedAmt=(me.leadUsedAmt!=null?me.leadUsedAmt:(me.leadsUsed||0)*300);
 lead=(me.leadDep||0)-usedAmt;
 if(!paid&&lead<=0)lead=Math.max(0,1500-usedAmt);}
+var watching=false;
+function watchMe(){if(watching)return;watching=true;
+db.collection('partners').doc(myMobile).onSnapshot(function(d){if(!d.exists)return;me=d.data();
+if(isBlocked()){showBlocked(me.blockReason);return;}
+if(blockedShown&&me.status==='approved'){hideBlocked();
+$('otpInput').value='1234';verifyOtp();return;}
+cats=me.services||[];$('myServ').innerText=myServText();$('pServ').innerText=myServText();
+work=me.work||0;comm=Math.round(work*.1);calcLead();upd();earn();
+if(isTesting()&&online){online=false;localStorage.setItem('q_online','0');stopRing();
+db.collection('partners').doc(myMobile).update({online:false}).catch(function(){});}
+updateStatusLabel();orders();checkLeadPop();});}
 async function verifyOtp(){if($('otpInput').value.trim()!=='1234'){$('otpText').innerText='Incorrect OTP. Please try again.';return;}
 $('otpText').innerText='Please wait, verifying...';
 try{var doc=await db.collection('partners').doc(myMobile).get();
 if(!doc.exists){$('otpText').innerText='Account not found. Please create an account using New User.';return;}
 me=doc.data();
+if(me.status==='blocked'){localStorage.setItem('q_login_mobile',myMobile);
+showBlocked(me.blockReason);watchMe();return;}
 if(me.status!=='approved'){$('otpBox').style.display='none';$('loginBox').style.display='none';$('waitBox').style.display='block';return;}
+hideBlocked();
 localStorage.setItem('q_login_mobile',myMobile);
 cats=me.services||[];work=me.work||0;comm=Math.round(work*.1);calcLead();
 $('welcome').innerText='Welcome, '+me.name;$('pName').innerText=me.name;
@@ -151,12 +185,7 @@ $('otpBox').style.display='none';$('loginBox').style.display='none';upd();earn()
 $('homeBox').style.display='block';$('nav').style.display='flex';
 listenLeads();setupPush();checkPerms();updateStatusLabel();
 if(localStorage.getItem('q_online')==='1'&&!online&&!isTesting())toggleOnline();else orders();
-db.collection('partners').doc(myMobile).onSnapshot(function(d){if(!d.exists)return;me=d.data();
-cats=me.services||[];$('myServ').innerText=myServText();$('pServ').innerText=myServText();
-work=me.work||0;comm=Math.round(work*.1);calcLead();upd();earn();
-if(isTesting()&&online){online=false;localStorage.setItem('q_online','0');stopRing();
-db.collection('partners').doc(myMobile).update({online:false}).catch(function(){});}
-updateStatusLabel();orders();checkLeadPop();});
+watchMe();
 }catch(e){$('otpText').innerText='Connection error. Please check your internet and try again.';}}
 function listenLeads(){db.collection('leads').where('vendorMobile','==',myMobile).onSnapshot(function(s){
 allLeads=[];s.forEach(function(d){var x=d.data();x.id=d.id;allLeads.push(x);});
@@ -199,7 +228,7 @@ var list=allLeads.filter(function(x){return x.status==='sent';});
 b.innerHTML=list.length?list.map(function(l){return '<div class="order"><b>'+l.service+'</b><div><i class="fa-solid fa-location-dot"></i> '+(l.area||'-')+'</div><div>'+l.date+'</div><div>Lead Charge: '+F(leadPrice(l))+'</div><button class="small" onclick="accept(\''+l.id+'\')">Accept Job</button></div>';}).join('')
 :'<div class="card">No new orders at the moment.</div>';}
 var accepting={};
-function accept(id){if(accepting[id]||isTesting())return;accepting[id]=1;
+function accept(id){if(accepting[id]||isTesting()||isBlocked())return;accepting[id]=1;
 var l=null;
 for(var i=0;i<allLeads.length;i++)if(allLeads[i].id===id)l=allLeads[i];
 var price=l?leadPrice(l):300;
@@ -246,6 +275,7 @@ async function completeJob(i){var t=calc(i);if(t<=0)return;
 await db.collection('leads').doc(jobs[i].id).update({status:'done',total:t});
 await db.collection('partners').doc(myMobile).update({work:firebase.firestore.FieldValue.increment(t)});}
 function toggleOnline(){
+if(isBlocked()){showBlocked(me.blockReason);return;}
 if(!online&&isTesting()){updateStatusLabel();
 alert('Your account is under testing. Please complete your pending work properly. You can go active after activation.');return;}
 online=!online;updateStatusLabel();
@@ -260,7 +290,7 @@ function backHome(){$('payBox').style.display='none';$('homeBox').style.display=
 async function payNow(){await db.collection('partners').doc(myMobile).update({security:5000,leadDep:10000});
 $('payMsg').innerText='Payment successful. Thank you.';}
 function backLogin(){$('otpBox').style.display='none';$('loginBox').style.display='block';}
-function resetA(){localStorage.removeItem('q_login_mobile');$('waitBox').style.display='none';$('loginBox').style.display='block';}
+function resetA(){localStorage.removeItem('q_login_mobile');hideBlocked();$('waitBox').style.display='none';$('loginBox').style.display='block';}
 function showNew(){$('loginBox').style.display='none';$('waitBox').style.display='none';$('newBox').style.display='block';}
 function showLogin(){$('newBox').style.display='none';$('loginBox').style.display='block';}
 function showServ(){$('newBox').style.display='none';$('serviceBox').style.display='flex';renderServ();}
@@ -305,8 +335,8 @@ function startRing(){if(ringTimer)return;ringOnce();
 ringTimer=setInterval(ringOnce,1600);}
 function stopRing(){if(ringTimer){clearInterval(ringTimer);ringTimer=null;}
 if(navigator.vibrate)navigator.vibrate(0);}
-function checkLeadPop(){if(!online||!me||isTesting()){stopRing();
-if(isTesting()){$('leadPop').style.display='none';popId=null;}return;}
+function checkLeadPop(){if(!online||!me||isTesting()||isBlocked()){stopRing();
+if(isTesting()||isBlocked()){$('leadPop').style.display='none';popId=null;}return;}
 var l=null;
 for(var i=0;i<allLeads.length;i++){var x=allLeads[i];
 if(x.status==='sent'&&!seenLeads[x.id]){l=x;break;}}
@@ -324,6 +354,14 @@ localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads));
 $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 </script></head>
 <body><div class="cover"></div>
+<div id="blockedBox"><div class="inner">
+<div class="icon"><i class="fa-solid fa-ban"></i></div>
+<h2>Account Blocked</h2>
+<div class="sub">Your QUIQ Partner account has been blocked by admin.</div>
+<div id="blockReason"></div>
+<div class="sub">Please contact QUIQ team for help.</div>
+<button class="new" onclick="resetA()">Use Different Number</button>
+</div></div>
 <div id="permBox"><h2>Permission Required</h2>
 <div class="sub" id="permText" style="white-space:pre-line"></div>
 <button id="permBtn" onclick="givePerms()">Allow Permission</button></div>
