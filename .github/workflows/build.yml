@@ -19,6 +19,19 @@ jobs:
           mkdir -p www
           cp index2.html www/index.html
           cp *.png *.jpg www/ || true
+          python3 - << 'PY'
+          import pathlib
+          p=pathlib.Path('www/index.html')
+          s=p.read_text()
+          s=s.replace("if(isNative())return;\nif(!myMobile",
+            "if(isNative())return;\nvar pd=await db.collection('partners').doc(myMobile).get();\nif(pd.exists&&pd.data().nativeApp)return;\nif(!myMobile")
+          s=s.replace("listenLeads();setupPush();checkPerms();updateStatusLabel();",
+            "listenLeads();setupPush();checkPerms();updateStatusLabel();\nif(isNative())db.collection('partners').doc(myMobile).update({fcmToken:'',nativeApp:true}).catch(function(){});")
+          s=s.replace("channelId:'leads',",
+            "channelId:'leads',smallIcon:'ic_stat_icon',iconColor:'#c9962e',")
+          p.write_text(s)
+          print('patched', 'nativeApp' in s, 'ic_stat_icon' in s)
+          PY
       - run: npx cap add android
       - run: sudo apt-get update && sudo apt-get install -y imagemagick
       - run: |
@@ -28,6 +41,17 @@ jobs:
             convert icon-512.png -resize ${2}x${2} android/app/src/main/res/mipmap-$1/ic_launcher.png
             cp android/app/src/main/res/mipmap-$1/ic_launcher.png android/app/src/main/res/mipmap-$1/ic_launcher_round.png
             convert icon-512.png -resize $(( $2 * 2 ))x$(( $2 * 2 )) android/app/src/main/res/mipmap-$1/ic_launcher_foreground.png
+          done
+          for d in "mdpi 24" "hdpi 36" "xhdpi 48" "xxhdpi 72" "xxxhdpi 96"; do
+            set -- $d
+            mkdir -p android/app/src/main/res/drawable-$1
+            convert ic_stat_icon.png -resize ${2}x${2} android/app/src/main/res/drawable-$1/ic_stat_icon.png
+          done
+          convert -size 1080x1920 xc:black \( icon-512.png -resize 640x640 \) -gravity center -composite splash_full.png
+          for f in $(find android/app/src/main/res -name 'splash.png'); do
+            size=$(identify -format "%wx%h" "$f")
+            convert splash_full.png -resize "$size!" "$f"
+            echo "splash $f $size"
           done
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
