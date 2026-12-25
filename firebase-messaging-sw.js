@@ -6,7 +6,7 @@ messaging.onBackgroundMessage(function(payload){
 var d=payload.data||{};
 var t=d.title||'QUIQ: Nayi Lead';
 var b=d.body||'Nayi lead aayi hai, app kholo';
-self.registration.showNotification(t,{body:b,icon:'icon-192.png',vibrate:[1000,300,1000,300,1000,300,1000],requireInteraction:true,renotify:true,tag:'quiq-lead-'+Date.now()});
+self.registration.showNotification(t,{body:b,icon:'icon-192.png',badge:'badge.png',vibrate:[1000,300,1000,300,1000,300,1000],requireInteraction:true,renotify:true,tag:'quiq-lead-'+Date.now()});
 });
 self.addEventListener('notificationclick',function(e){
 e.notification.close();
