@@ -15,6 +15,7 @@ jobs:
           java-version: 17
       - run: npm install
       - run: npm install @capacitor/local-notifications@^6.0.0
+      - run: npm install @capacitor/geolocation@^6.0.0
       - run: |
           mkdir -p www
           cp index2.html www/index.html
@@ -35,6 +36,20 @@ jobs:
           print('patched', 'nativeApp' in s, 'ic_stat_icon' in s, '_ll' in s)
           PY
       - run: npx cap add android
+      - run: |
+          python3 - << 'PY'
+          import pathlib
+          p=pathlib.Path('android/app/src/main/AndroidManifest.xml')
+          s=p.read_text()
+          perms='''    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+              <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+          '''
+          if 'ACCESS_FINE_LOCATION' not in s:
+              s=s.replace('<application', perms+'    <application', 1)
+          p.write_text(s)
+          print('LOCATION PERMISSION IN MANIFEST:', 'ACCESS_FINE_LOCATION' in p.read_text())
+          PY
+          grep -i location android/app/src/main/AndroidManifest.xml
       - run: sudo apt-get update && sudo apt-get install -y imagemagick
       - run: |
           for d in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
