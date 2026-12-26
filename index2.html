@@ -8,73 +8,72 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <style>
 html,body{height:100%;overflow:hidden;position:fixed;width:100%}
-body{margin:0;font-family:sans-serif;background:url('bg.jpg') center/cover no-repeat;color:#fff}
+body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:url('bg.jpg') center/cover no-repeat;color:#fff}
+body:before{content:'🏠 🔧 🛠 ⚡ 🚿 ❄ 🎨 🔩 🏠 🔧 🛠 ⚡ 🚿 ❄ 🎨 🔩 🏠 🔧 🛠 ⚡ 🚿 ❄ 🎨 🔩 🏠 🔧 🛠 ⚡ 🚿 ❄ 🎨 🔩 🏠 🔧 🛠 ⚡ 🚿 ❄ 🎨 🔩 🏠 🔧 🛠 ⚡ 🚿 ❄ 🎨 🔩';position:fixed;inset:0;font-size:26px;line-height:2.6;letter-spacing:34px;word-spacing:34px;opacity:.07;pointer-events:none;z-index:0;overflow:hidden;transform:rotate(-8deg) scale(1.3)}
 .cover{position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(rgba(42,20,5,0),#2a1405 45%);z-index:1}
 .box{position:absolute;left:32px;right:32px;text-align:center;z-index:2}
 #loginBox{top:50%}#waitBox{top:46%;display:none}
-.page{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(20,10,2,.55);padding:26px 28px 100px;overflow-y:auto;box-sizing:border-box;z-index:5;text-align:center}
+.page{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(20,10,2,.55);backdrop-filter:blur(3px);padding:26px 22px 110px;overflow-y:auto;box-sizing:border-box;z-index:5;text-align:center}
 #newBox,#homeBox,#payBox{display:none}
 #otpBox{display:none;background:transparent;padding:52% 32px 0}
-#serviceBox{display:none;flex-direction:column;overflow:hidden;padding:22px 16px;background-color:#241407;background-image:radial-gradient(rgba(246,212,124,.13) 1.5px,transparent 1.6px),radial-gradient(rgba(246,212,124,.07) 1.5px,transparent 1.6px);background-size:26px 26px,26px 26px;background-position:0 0,13px 13px}
-#jobBox,#payLeadBox{display:none;z-index:30;padding:22px 16px 100px;background-color:rgba(36,20,7,.55);background-image:radial-gradient(rgba(246,212,124,.13) 1.5px,transparent 1.6px),radial-gradient(rgba(246,212,124,.07) 1.5px,transparent 1.6px);background-size:26px 26px,26px 26px;background-position:0 0,13px 13px}
-#payLeadBox{background-color:#241407}
+#serviceBox{display:none;flex-direction:column;overflow:hidden;padding:22px 16px;background-color:rgba(36,20,7,.88);background-image:radial-gradient(rgba(246,212,124,.13) 1.5px,transparent 1.6px);background-size:26px 26px}
+#jobBox,#menuPage{display:none;z-index:40;padding:22px 16px 100px;background-color:rgba(36,20,7,.82);backdrop-filter:blur(8px);background-image:radial-gradient(rgba(246,212,124,.13) 1.5px,transparent 1.6px);background-size:26px 26px}
 .catGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
-.catBox{border:1px solid rgba(246,212,124,.4);border-radius:16px;background:rgba(255,243,214,.06);backdrop-filter:blur(6px);color:#ffe9b0;padding:12px 4px 10px;font-size:11px;line-height:1.5;box-sizing:border-box;text-align:center}
-.catBox b{color:#fff3d6;font-size:12px}
-.catBox .price{font-size:11px;font-weight:bold;color:#f6d47c}
-#confirmBox{display:none;position:fixed;inset:0;z-index:1500;background:rgba(20,10,2,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:55% 32px 0;text-align:center;box-sizing:border-box}
+.catBox{border:1px solid rgba(246,212,124,.4);border-radius:16px;background:rgba(255,243,214,.08);backdrop-filter:blur(8px);color:#ffe9b0;padding:12px 4px 10px;font-size:11px;line-height:1.5;box-sizing:border-box;text-align:center}
+.catBox b{color:#fff3d6;font-size:12px}.catBox .price{font-size:11px;font-weight:bold;color:#f6d47c}
+#confirmBox{display:none;position:fixed;inset:0;z-index:1500;background:rgba(20,10,2,.78);backdrop-filter:blur(10px);padding:55% 32px 0;text-align:center;box-sizing:border-box}
 #confirmBox .inner{border:1.5px solid rgba(246,212,124,.85);border-radius:20px;background:rgba(43,26,18,.92);padding:22px 18px}
 #confirmText{font-size:19px;color:#fff3d6;font-family:Georgia,serif;letter-spacing:1px}
 h2{margin:4px 0 6px;font-family:Georgia,serif;font-weight:normal;letter-spacing:2px;color:#f6d47c}
-.page h2{font-size:30px}.sub{color:#f3d9a0;font-size:14px;margin-bottom:14px}
-.back{position:absolute;left:20px;top:30px;font-size:24px;color:#f6d47c}
-input{width:100%;box-sizing:border-box;padding:14px 6px;margin:10px 0;border:0;border-bottom:1.5px solid rgba(246,212,124,.75);background:transparent;color:#fff;font-size:17px;outline:none}
-input::placeholder{color:rgba(255,233,176,.75)}
+.page h2{font-size:28px}.sub{color:#f3d9a0;font-size:14px;margin-bottom:14px;line-height:1.6}
+.back{position:absolute;left:20px;top:30px;font-size:24px;color:#f6d47c;cursor:pointer}
+input,textarea{width:100%;box-sizing:border-box;padding:14px 6px;margin:10px 0;border:0;border-bottom:1.5px solid rgba(246,212,124,.75);background:transparent;color:#fff;font-size:17px;outline:none;font-family:inherit}
+input::placeholder,textarea::placeholder{color:rgba(255,233,176,.75)}
 #searchBox,#jobSearch{border:1px solid rgba(246,212,124,.6);border-radius:30px;padding:13px 18px;background:rgba(0,0,0,.18)}
+#supportText{border:1px solid rgba(246,212,124,.6);border-radius:18px;padding:16px;background:rgba(255,243,214,.07);backdrop-filter:blur(8px);min-height:150px;resize:none}
 #otpInput{text-align:center;font-size:30px;letter-spacing:14px}
-button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gradient(#f6d47c,#c9962e);color:#2a1605;font-size:17px;font-weight:bold;margin-top:16px}
-.new{background:transparent;color:#ffe9b0;border:1.5px solid rgba(246,212,124,.85)}
+button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gradient(#f6d47c,#c9962e);color:#2a1605;font-size:17px;font-weight:bold;margin-top:16px;cursor:pointer}
+.new{background:rgba(255,243,214,.06);backdrop-filter:blur(8px);color:#ffe9b0;border:1.5px solid rgba(246,212,124,.85)}
+.waBtn{background:linear-gradient(#25d366,#128c4a);color:#fff;border:0}
 .small{width:auto;padding:10px 24px;font-size:15px;margin:10px 8px 0 0}
 .cancelBtn{background:transparent;color:#ffb3b3;border:1.5px solid #ff6b6b}
 .call{display:inline-block;padding:10px 24px;margin:10px 8px 0 0;border-radius:30px;background:#fff3d6;color:#2a1605;font-weight:bold;text-decoration:none}
 #count{display:inline-block;padding:7px 22px;border:1px solid rgba(246,212,124,.7);border-radius:30px;font-weight:bold;color:#ffe9b0}
-#serviceList{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr 1fr;grid-auto-rows:minmax(122px,auto);gap:10px;margin:12px 0;align-content:start;align-items:stretch;padding:2px}
-.service{position:relative;border:1px solid rgba(246,212,124,.4);border-radius:16px;background:rgba(255,243,214,.06);backdrop-filter:blur(6px);color:#ffe9b0;padding:12px 4px 10px;font-size:11px;line-height:1.35;min-height:122px;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
-.service .icon{width:38px;height:38px;flex:none;border:1px solid rgba(246,212,124,.55);border-radius:50%;line-height:38px;font-size:16px;color:#f6d47c;margin-bottom:7px}
+#serviceList{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr 1fr;grid-auto-rows:minmax(122px,auto);gap:10px;margin:12px 0;align-content:start;padding:2px}
+.service{position:relative;border:1px solid rgba(246,212,124,.4);border-radius:16px;background:rgba(255,243,214,.08);backdrop-filter:blur(8px);color:#ffe9b0;padding:12px 4px 10px;font-size:11px;line-height:1.35;min-height:122px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center}
+.service .icon{width:38px;height:38px;border:1px solid rgba(246,212,124,.55);border-radius:50%;line-height:38px;font-size:16px;color:#f6d47c;margin-bottom:7px}
 .service .price{font-size:11px;font-weight:bold;color:#f6d47c;margin-top:auto;padding-top:5px}
 .tick{display:none;position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#2a1605;color:#f6d47c;font-size:12px;font-weight:bold;line-height:20px}
-.service.selected{background:linear-gradient(#f8dc96,#d9a441);color:#2a1605;font-weight:bold;border-color:#f8dc96}
-.service.selected .icon{color:#2a1605;border-color:rgba(42,22,5,.5)}
-.service.selected .price{color:#2a1605}
-.service.selected .tick{display:block}
-.card{border-bottom:1px solid rgba(246,212,124,.4);padding:16px 4px;text-align:left}.card b{color:#f6d47c;font-size:20px}
+.service.selected{background:linear-gradient(#f8dc96,#d9a441);color:#2a1605;font-weight:bold}
+.service.selected .icon{color:#2a1605}.service.selected .price{color:#2a1605}.service.selected .tick{display:block}
+.card{border:1px solid rgba(246,212,124,.35);border-radius:18px;background:rgba(255,243,214,.07);backdrop-filter:blur(8px);padding:16px;margin:10px 0;text-align:left}
+.card b{color:#f6d47c;font-size:18px}
 .row{display:flex;gap:12px}.row .card{flex:1;text-align:center}
-.order{border:1px solid rgba(246,212,124,.55);border-radius:14px;background:rgba(0,0,0,.28);padding:10px 12px;margin:6px 0;text-align:left}
-.order b{color:#fff3d6;font-size:15px}
-.order div{margin-top:3px;color:#f3d9a0;font-size:13px}.order input{font-size:16px;padding:10px 6px;margin:4px 0}
-.order .small{padding:8px 18px;font-size:14px;margin-top:8px}
+.order{border:1px solid rgba(246,212,124,.45);border-radius:16px;background:rgba(255,243,214,.07);backdrop-filter:blur(8px);padding:12px;margin:8px 0;text-align:left}
+.order b{color:#fff3d6;font-size:15px}.order div{margin-top:3px;color:#f3d9a0;font-size:13px;line-height:1.6}
+.order input{font-size:16px;padding:10px 6px;margin:4px 0}.order .small{padding:8px 18px;font-size:14px;margin-top:8px}
 .total{font-size:18px;color:#fff3d6;font-weight:bold;border-top:1px solid rgba(246,212,124,.5);padding-top:10px;margin-top:10px}
-.payRow{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(246,212,124,.4);padding:16px 4px;text-align:left}
+.payRow{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid rgba(246,212,124,.35);padding:15px 4px;text-align:left}
 .payRow b{color:#f6d47c;text-align:right}
 .alert{display:none;border:1.5px solid #ff6b6b;background:rgba(120,10,10,.45);color:#ffd6d6;border-radius:14px;padding:14px;margin:12px 0;text-align:left;font-weight:bold}
-#nav{position:fixed;left:0;right:0;bottom:0;display:none;background:rgba(20,10,2,.92);border-top:1px solid rgba(246,212,124,.4);padding:10px 0 14px;z-index:20;text-align:center}
-#nav div{flex:1;font-size:12px;color:#c9a86a}#nav i{display:block;font-size:20px;margin-bottom:4px}#nav div.active{color:#fff3d6;font-weight:bold}
-.top{display:flex;justify-content:space-between;align-items:center;text-align:left}
+#nav{position:fixed;left:0;right:0;bottom:0;display:none;background:rgba(20,10,2,.88);backdrop-filter:blur(12px);border-top:1px solid rgba(246,212,124,.4);padding:9px 0 13px;z-index:20;text-align:center}
+#nav div{flex:1;font-size:10.5px;color:#c9a86a;cursor:pointer}#nav i{display:block;font-size:19px;margin-bottom:4px}
+#nav div.active{color:#fff3d6;font-weight:bold}
+.top{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px}
+#menuBtn{font-size:24px;color:#f6d47c;cursor:pointer;padding:4px 6px}
 #onlineLabel{font-size:12px;font-weight:bold;color:#c98a4b;margin-bottom:5px;text-align:center}
-.switch{width:58px;height:30px;border-radius:30px;background:#6b3a1a;margin:0;position:relative}
+.switch{width:58px;height:30px;border-radius:30px;background:#6b3a1a;margin:0;position:relative;padding:0}
 .knob{width:24px;height:24px;border-radius:50%;background:#fff;position:absolute;left:3px;top:3px;transition:.25s}
 .switch.on{background:#fff3d6}.switch.on .knob{left:31px;background:#2a1605}
 .tab{display:none}#tabHome{display:block}
 #pic{width:110px;height:110px;border-radius:50%;border:2px solid #f6d47c;object-fit:cover;background:rgba(0,0,0,.3)}
-#pName{font-size:24px;font-family:Georgia,serif;color:#fff3d6}#pServ{color:#f6d47c;margin-top:4px}
-#leadPop{display:none;position:fixed;left:14px;right:14px;top:14px;z-index:999;background:rgba(43,26,18,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff3d6;border:1.5px solid rgba(246,212,124,.85);border-radius:20px;padding:18px;box-shadow:0 10px 35px rgba(0,0,0,.55);text-align:left}
+#pName{font-size:24px;font-family:Georgia,serif;color:#fff3d6}
+#leadPop{display:none;position:fixed;left:14px;right:14px;top:14px;z-index:999;background:rgba(43,26,18,.72);backdrop-filter:blur(14px);color:#fff3d6;border:1.5px solid rgba(246,212,124,.85);border-radius:20px;padding:18px;text-align:left}
 #leadPop b{color:#f6d47c;font-family:Georgia,serif;letter-spacing:1px}
-#leadPopText{margin:10px 0 4px;font-size:16px;line-height:1.55;white-space:pre-line;color:#fff3d6}
-.popBtns{display:flex;gap:12px;margin-top:14px}
-.popBtns button{flex:1;margin:0;padding:15px 6px;font-size:16px}
+#leadPopText{margin:10px 0 4px;font-size:16px;line-height:1.55;white-space:pre-line}
+.popBtns{display:flex;gap:12px;margin-top:14px}.popBtns button{flex:1;margin:0;padding:15px 6px;font-size:16px}
 #leadReject{background:transparent;color:#ff9a9a;border:1.5px solid rgba(255,107,107,.9)}
-#permBox{display:none;position:fixed;inset:0;z-index:1000;background:rgba(20,10,2,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:30% 32px 0;text-align:center;box-sizing:border-box}
-#permBox .sub{line-height:1.6}
+#permBox{display:none;position:fixed;inset:0;z-index:1000;background:rgba(20,10,2,.78);backdrop-filter:blur(10px);padding:30% 32px 0;text-align:center;box-sizing:border-box}
 .camBtn{margin-top:10px;font-size:15px;padding:13px}
 .camBtn.done{background:linear-gradient(#b7e4a8,#6fbf5a);color:#123005;border:0}
 .thumb{display:none;width:100%;max-height:180px;object-fit:cover;border-radius:14px;border:1.5px solid rgba(246,212,124,.7);margin-top:8px}
@@ -84,60 +83,156 @@ button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gra
 #blockedBox .icon{font-size:52px;color:#ff9a9a;margin-bottom:10px}
 #blockedBox h2{font-size:30px;color:#ffb3b3}
 #blockReason{border:1px solid rgba(255,107,107,.7);border-radius:16px;background:rgba(0,0,0,.28);padding:16px;margin:16px 0;text-align:left;color:#ffd6d6;font-size:15px;line-height:1.6;white-space:pre-line}
-#blockReason b{color:#ffb3b3}
+#drawerBg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);z-index:60}
+#drawer{position:fixed;top:0;left:-300px;width:272px;max-width:82%;height:100%;z-index:61;background:rgba(36,20,7,.86);backdrop-filter:blur(16px);border-right:1px solid rgba(246,212,124,.5);transition:left .3s;overflow-y:auto;box-sizing:border-box;padding:26px 0 40px}
+#drawer.open{left:0}
+#drawer .dHead{padding:0 22px 18px;border-bottom:1px solid rgba(246,212,124,.35);text-align:left}
+#drawer .dHead h2{font-size:24px}
+.dItem{display:flex;align-items:center;gap:14px;padding:16px 22px;color:#fff3d6;font-size:16px;cursor:pointer;text-align:left}
+.dItem i{width:22px;text-align:center;color:#f6d47c;font-size:18px}
+.dItem:active{background:rgba(246,212,124,.15)}
+.policy{text-align:left;line-height:1.75;color:#f3d9a0;font-size:15px}
+.policy b{color:#fff3d6}
+.empty{text-align:center;padding:34px 16px;color:#f3d9a0;line-height:1.7}
+.empty i{font-size:44px;color:#f6d47c;display:block;margin-bottom:12px}
 </style>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyAm-6R85DjHjSdTXUcQQ4F1Pth5WCOLPBw",authDomain:"quiq-partner.firebaseapp.com",projectId:"quiq-partner",storageBucket:"quiq-partner.firebasestorage.app",messagingSenderId:"661870531462",appId:"1:661870531462:web:a927a9afce40fb65581207"});
 var db=firebase.firestore();
-var sel=[],online=false,cats=[],catList=[],lead=0,paid=false,work=0,comm=0,jobs=[],myMobile='',me=null,allLeads=[],blockedShown=false,currentJobId=null,confirmFn=null;
-var photos={profile:'',aadhaar:'',pan:'',license:''};
+var WA_NUMBER='919916830081';
+var PAYMENT_LINK=''; /* Add payment link here later */
+var sel=[],online=false,cats=[],catList=[],lead=0,paid=false,work=0,comm=0,jobs=[],myMobile='',me=null,allLeads=[],blockedShown=false,currentJobId=null,confirmFn=null,currentTab='tabHome',supportType='Support';
+var photos={profile:''};
 var PRICE={"AC Repair":320,"Beautycian":250,"Bike repair":250,"Car ac":400,"Car repair services":450,"Carpenter":300,"Caterers & canteen":600,"Cctv installation repair":380,"Chimney":400,"Cooler":200,"Decorate & and event management":600,"Dishwasher":400,"Electracian":250,"Fridge Repair":320,"Geyser repair":280,"Home cleaning":450,"Home painting":1000,"Industrial Appliances repair":800,"Interior":1500,"Laptop Repair":450,"Mehendi":250,"Microwave oven Repair":350,"OTG repair":200,"Pest control":250,"Plumber":280,"Pop design":1200,"Sump cleaning":350,"Tailoring services":300,"Tv repair":300,"Ups":320,"Washing Machine":320,"Water purifier":280,"Welding":300};
 function F(n){return 'Rs. '+Math.round(n||0).toLocaleString('en-IN');}
 function $(i){return document.getElementById(i);}
+function esc(s){return String(s||'').replace(/</g,'&lt;');}
 function leadId(j){for(var k in j){var v=j[k];if(typeof v==='string'&&/^Q[0-9]+$/.test(v.trim()))return v.trim().toUpperCase();}return 'Q----';}
 function askConfirm(text,fn){confirmFn=fn;$('confirmText').innerText=text;$('confirmBox').style.display='block';}
 function confirmNo(){$('confirmBox').style.display='none';confirmFn=null;}
 function confirmYes(){$('confirmBox').style.display='none';var f=confirmFn;confirmFn=null;if(f)f();}
 function catPrice(name){for(var i=0;i<catList.length;i++)if(catList[i].name===name)return +catList[i].price||0;return PRICE[name]||300;}
 function leadPrice(l){return l.price!=null?+l.price:catPrice(l.service);}
-function myServText(){return cats.map(function(s){return s+' ('+F(catPrice(s))+')';}).join(', ');}
 function renderCats(){var h=cats.map(function(s){return '<div class="catBox"><b>'+s+'</b><div class="price">'+F(catPrice(s))+'</div></div>';}).join('');
 if($('myServ'))$('myServ').innerHTML=h;if($('pServ'))$('pServ').innerHTML=h;}
 function totalDeducted(){var t=0;jobs.forEach(function(j){t+=catPrice(j.service);});return t;}
-function openPayLead(){renderPayLead();$('payLeadBox').style.display='block';}
-function closePayLead(){$('payLeadBox').style.display='none';}
-function renderPayLead(){if(!me||!$('payLeadDetail'))return;
-var pkg=(me.leadDep||0)>0?me.leadDep:1500;
-var names=cats.slice();
-jobs.forEach(function(j){if(names.indexOf(j.service)===-1)names.push(j.service);});
-var total=0;
-var boxes=names.map(function(s){
-var list=jobs.filter(function(j){return j.service===s;});
-var price=catPrice(s);
-var deducted=list.length*price;
-total+=deducted;
-return '<div class="catBox"><b>'+s+'</b><div class="price">'+F(price)+'</div>'
-+'<div>Leads Taken: '+list.length+'</div>'
-+'<div>Deducted: '+F(deducted)+'</div></div>';}).join('');
-$('payLeadDetail').innerHTML=
-'<div class="payRow"><span>Lead Deposit</span><b>'+F(pkg)+'</b></div>'
-+'<div class="payRow"><span>Total Deducted</span><b>'+F(total)+'</b></div>'
-+'<div class="payRow"><span>Remaining Balance</span><b style="font-size:24px">'+F(Math.max(0,pkg-total))+'</b></div>'
-+'<div class="card" style="border:0"><b>Category Details</b></div>'
-+'<div class="catGrid">'+boxes+'</div>';}
 function isTesting(){return !!(me&&me.testing);}
 function isBlocked(){return !!(me&&me.status==='blocked');}
 function isNative(){return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());}
 function fmtTime(t){if(!t)return '-';var d=new Date(t);if(isNaN(d))return String(t);
 return d.toLocaleDateString('en-IN')+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}
+/* ===== Drawer Menu ===== */
+function openDrawer(){$('drawerBg').style.display='block';setTimeout(function(){$('drawer').className='open';},10);pushBack();}
+function closeDrawer(){$('drawer').className='';$('drawerBg').style.display='none';}
+function drawerGo(action){closeDrawer();
+if(action==='profile')tab('tabProfile',$('nav').children[5]);
+else if(action==='home')tab('tabHome',$('nav').children[0]);
+else if(action==='newLeads')openMenuPage('newLeads');
+else if(action==='complaints')openMenuPage('complaints');
+else if(action==='commission')openMenuPage('commission');
+else if(action==='support'){supportType='Support';openMenuPage('support');}
+else if(action==='help'){supportType='Help';openMenuPage('support');}
+else if(action==='policies')openMenuPage('policies');}
+function closeMenuPage(){$('menuPage').style.display='none';}
+function openMenuPage(kind){pushBack();var t=$('menuTitle'),s=$('menuSub'),b=$('menuBody');
+if(kind==='newLeads'){t.innerText='New Leads';s.innerText='New work requests for you will appear here';
+var list=allLeads.filter(function(x){return x.status==='sent';});
+b.innerHTML=(!online)?'<div class="empty"><i class="fa-solid fa-power-off"></i>You are currently deactive.<br>Please go active from the home page to receive new leads.</div>'
+:(list.length?list.map(function(l){return '<div class="order"><b>'+l.service+'</b> <span style="color:#f3d9a0;font-size:13px">• '+(l.area||l.addr||'-')+'</span><div>'+leadId(l)+' • '+fmtTime(l.created)+'<br>Customer Time: '+(l.date||'-')+(l.time?' '+l.time:'')+'<br>Lead Charge: '+F(leadPrice(l))+'</div><button class="small" onclick="closeMenuPage();accept(\''+l.id+'\')">Accept Job</button></div>';}).join('')
+:'<div class="empty"><i class="fa-solid fa-inbox"></i><b style="color:#fff3d6;font-size:18px">No New Leads</b><br>There are no new leads for you at the moment.<br>We will notify you as soon as a new lead arrives.</div>');}
+else if(kind==='complaints'){t.innerText='Complaints & Warnings';s.innerText='Complaints and warnings related to your account';
+var list=(me&&(me.complaints||me.warnings))||[];
+b.innerHTML=list.length?list.map(function(c){var txt=typeof c==='string'?c:(c.text||c.reason||'');var dt=typeof c==='object'?(c.date||c.created):'';
+return '<div class="order" style="border-color:rgba(255,107,107,.7)"><b style="color:#ffb3b3"><i class="fa-solid fa-triangle-exclamation"></i> Warning</b><div>'+esc(txt)+(dt?'<br>'+fmtTime(dt):'')+'</div></div>';}).join('')
++'<div class="sub" style="margin-top:14px">We request you to please take care of the above points. Repeated complaints may affect your account.</div>'
+:'<div class="empty"><i class="fa-solid fa-circle-check"></i><b style="color:#fff3d6;font-size:18px">No Complaints</b><br>There are no complaints or warnings on your account.<br>Keep up the good work.</div>';}
+else if(kind==='commission'){t.innerText='Company Commission';s.innerText='Company commission is 10% of your total work amount';
+b.innerHTML='<div class="card policy">'
++'<b>How commission works</b><br>QUIQ charges a commission of <b>10%</b> on the total bill amount of every completed job.<br><br>'
++'<b>Example</b><br>If your total bill is Rs. 1,000, the company commission will be Rs. 100 and your earning will be Rs. 900.<br><br>'
++'<b>Commission limit</b><br>Your commission limit is Rs. 3,000. Please clear your commission due before it crosses the limit, otherwise your account may be paused.<br><br>'
++'<b>Your current status</b><br>Total Work: '+F(work)+'<br>Commission (10%): '+F(comm)+'<br>Commission Due: '+F(comm-(me?me.commPaid||0:0))+'<br><br>'
++'Thank you for working with QUIQ. We grow together.</div>';}
+else if(kind==='policies'){t.innerText='Our Policies';s.innerText='Please read our policies carefully';
+b.innerHTML='<div class="card policy">'
++'<b>1. Lead Charges</b><br>The lead charge is deducted from your lead deposit balance only when you accept a lead. The charge depends on your service category.<br><br>'
++'<b>2. Job Cancellation</b><br>If you cancel an accepted job, the lead charge will not be refunded. Please accept a job only when you are sure you can complete it.<br><br>'
++'<b>3. Company Commission</b><br>A commission of 10% is charged on the total bill amount of every completed job. Please clear your commission due on time.<br><br>'
++'<b>4. Talking to Customers</b><br>Please always speak politely and respectfully with customers. Reach on time, explain the charges clearly before starting the work, and keep the work area clean.<br><br>'
++'<b>5. Billing</b><br>Please enter the correct material, service and extra charges in the bill. Never charge the customer more than the final bill amount.<br><br>'
++'<b>6. Complaints and Warnings</b><br>If a customer complaint is received, a warning will be shown in the Complaints &amp; Warnings section. Repeated complaints may lead to your account being paused or blocked.<br><br>'
++'<b>7. Security Deposit</b><br>Your security deposit is refundable when you leave QUIQ, after clearing all dues.<br><br>'
++'Thank you for being a valued QUIQ partner.</div>';}
+else if(kind==='support'){t.innerText=supportType;s.innerText='Please write your message below. Our team will get back to you shortly.';
+b.innerHTML='<textarea id="supportText" placeholder="Write your message here..."></textarea>'
++'<button id="supportSendBtn" onclick="sendSupport()">Send</button>'
++'<div class="sub" id="supportMsg" style="margin-top:16px"></div>';}
+$('menuPage').style.display='block';}
+async function sendSupport(){var msg=$('supportText').value.trim();
+if(!msg){$('supportMsg').innerText='Please write your message first.';return;}
+var btn=$('supportSendBtn');btn.innerText='Sending...';btn.disabled=true;
+try{
+var res=await fetch('https://formsubmit.co/ajax/squick553@gmail.com',{method:'POST',
+headers:{'Content-Type':'application/json','Accept':'application/json'},
+body:JSON.stringify({_subject:'QUIQ Partner '+supportType+' Message',
+Type:supportType,Name:me?me.name:'',Mobile:myMobile,City:me?me.city:'',Message:msg})});
+if(!res.ok)throw new Error('failed');
+$('menuBody').innerHTML='<div class="empty"><i class="fa-solid fa-circle-check"></i>'
++'<b style="color:#fff3d6;font-size:20px">Sent Successfully</b><br>Our staff will contact you shortly.</div>';
+}catch(e){btn.innerText='Send';btn.disabled=false;
+$('supportMsg').innerText='Your message could not be sent. Please check your internet and try again.';}}
+/* ===== Leads Tab ===== */
+function renderLeadsTab(){if(!me||!$('leadsDetail'))return;
+var pkg=(me.leadDep||0)>0?me.leadDep:1500;
+var total=totalDeducted();
+var list=jobs.slice().sort(function(a,b){return (b.acceptedAt||b.created||0)-(a.acceptedAt||a.created||0);});
+$('leadsDetail').innerHTML=
+'<div class="payRow"><span>Lead Deposit Amount</span><b>'+F(pkg)+'</b></div>'
++'<div class="payRow"><span>Leads Taken</span><b>'+jobs.length+'</b></div>'
++'<div class="payRow"><span>Total Deducted</span><b>'+F(total)+'</b></div>'
++'<div class="payRow"><span>Remaining Balance</span><b style="font-size:24px">'+F(Math.max(0,pkg-total))+'</b></div>'
++'<div class="card" style="text-align:left"><b>Leads Taken by You</b></div>'
++(list.length?list.map(function(j){return '<div class="order"><b>'+j.service+'</b><div>ID: '+leadId(j)+'<br>Date: '+fmtTime(j.acceptedAt||j.created)+'<br>Deducted: '+F(catPrice(j.service))+'</div></div>';}).join('')
+:'<div class="empty"><i class="fa-solid fa-inbox"></i>No leads taken yet.</div>');}
+/* ===== Payment Tab ===== */
+function renderPaymentTab(){if(!me||!$('paymentDetail'))return;
+var list=(me.payments||[]).slice().sort(function(a,b){return (b.date||b.created||0)-(a.date||a.created||0);});
+$('paymentDetail').innerHTML=
+'<div class="payRow"><span>Security Deposit</span><b>'+F(me.security||0)+'</b></div>'
++'<div class="payRow"><span>Lead Deposit Balance</span><b>'+F(lead)+'</b></div>'
++'<div class="payRow"><span>Commission Due</span><b>'+F(comm-(me.commPaid||0))+'</b></div>'
++'<button onclick="payNow()">Pay Now</button>'
++'<div class="sub" id="payTabMsg" style="margin-top:14px"></div>'
++'<div class="card" style="text-align:left"><b>Your Payments</b></div>'
++(list.length?list.map(function(p){return '<div class="order"><b>'+F(p.amount)+'</b><div>'+esc(p.type||'Payment')+'<br>'+fmtTime(p.date||p.created)+'</div></div>';}).join('')
+:'<div class="empty"><i class="fa-solid fa-receipt"></i>No payments yet.</div>');}
+function payNow(){if(PAYMENT_LINK){window.open(PAYMENT_LINK,'_blank');return;}
+var m=$('payTabMsg')||$('payMsg');
+if(m)m.innerText='Payment link will be available soon. Please contact support.';
+else alert('Payment link will be available soon. Please contact support.');}
+/* ===== Back Button System ===== */
+var backPushed=false;
+function pushBack(){if(backPushed)return;backPushed=true;
+try{history.pushState({q:1},'');}catch(e){}}
+window.addEventListener('popstate',function(){backPushed=false;handleBack();});
+document.addEventListener('backbutton',function(e){e.preventDefault();handleBack(true);},false);
+function handleBack(native){
+if($('drawer').className==='open'){closeDrawer();if(!native)pushBack();return;}
+if($('menuPage').style.display==='block'){closeMenuPage();if(!native)pushBack();return;}
+if($('jobBox').style.display==='block'){closeJobPage();if(!native)pushBack();return;}
+if($('payBox').style.display==='block'){backHome();if(!native)pushBack();return;}
+if($('homeBox').style.display==='block'&&currentTab!=='tabHome'){
+tab('tabHome',$('nav').children[0]);if(!native)pushBack();return;}
+/* On home page, back closes the app (default behaviour) */
+if(native&&navigator.app&&navigator.app.exitApp)navigator.app.exitApp();}
 function showBlocked(reason){blockedShown=true;online=false;
 localStorage.setItem('q_online','0');stopRing();
 $('leadPop').style.display='none';$('permBox').style.display='none';
 $('loginBox').style.display='none';$('otpBox').style.display='none';
 $('waitBox').style.display='none';$('newBox').style.display='none';
 $('homeBox').style.display='none';$('payBox').style.display='none';
-$('nav').style.display='none';
-$('blockReason').innerHTML='<b>Reason:</b>\n'+String(reason||'Please contact QUIQ team.').replace(/</g,'&lt;');
+$('nav').style.display='none';closeDrawer();closeMenuPage();
+$('blockReason').innerHTML='<b>Reason:</b>\n'+esc(reason||'Please contact QUIQ team.');
 $('blockedBox').style.display='block';}
 function hideBlocked(){blockedShown=false;$('blockedBox').style.display='none';}
 function updateStatusLabel(){var l=$('onlineLabel');if(!l)return;
@@ -149,7 +244,7 @@ db.collection('categories').onSnapshot(function(s){catList=[];
 s.forEach(function(d){var c=d.data();c.id=d.id;catList.push(c);});
 if(me){renderCats();calcLead();upd();}
 if($('serviceBox').style.display==='flex')renderServ();
-orders();if($('payLeadBox')&&$('payLeadBox').style.display==='block')renderPayLead();});
+orders();renderLeadsTab();renderPaymentTab();});
 async function setupPush(){try{
 if(isNative())return;
 if(!myMobile||!('Notification' in window)||!('serviceWorker' in navigator))return;
@@ -216,7 +311,7 @@ cats=me.services||[];renderCats();
 work=me.work||0;comm=Math.round(work*.1);calcLead();upd();earn();
 if(isTesting()&&online){online=false;localStorage.setItem('q_online','0');stopRing();
 db.collection('partners').doc(myMobile).update({online:false}).catch(function(){});}
-updateStatusLabel();orders();checkLeadPop();});}
+updateStatusLabel();orders();renderLeadsTab();renderPaymentTab();checkLeadPop();});}
 async function verifyOtp(){if($('otpInput').value.trim()!=='1234'){$('otpText').innerText='Incorrect OTP. Please try again.';return;}
 $('otpText').innerText='Please wait, verifying...';
 try{var doc=await db.collection('partners').doc(myMobile).get();
@@ -229,12 +324,14 @@ hideBlocked();
 localStorage.setItem('q_login_mobile',myMobile);
 cats=me.services||[];work=me.work||0;comm=Math.round(work*.1);calcLead();
 $('welcome').innerText='Welcome, '+me.name;$('pName').innerText=me.name;
+$('dName').innerText=me.name;$('dMobile').innerText='+91 '+me.mobile;
 $('pMobile').innerText=me.mobile;$('pCity').innerText=me.city;
 renderCats();
 if(me.profilePhoto)setPic(me.profilePhoto);
 else{var p=localStorage.getItem('q_pic_'+myMobile);if(p)setPic(p);}
 $('otpBox').style.display='none';$('loginBox').style.display='none';upd();earn();
 $('homeBox').style.display='block';$('nav').style.display='flex';
+tab('tabHome',$('nav').children[0]);
 listenLeads();setupPush();checkPerms();updateStatusLabel();
 if(localStorage.getItem('q_online')==='1'&&!online&&!isTesting())toggleOnline();else orders();
 watchMe();
@@ -244,8 +341,7 @@ allLeads=[];s.forEach(function(d){var x=d.data();x.id=d.id;allLeads.push(x);});
 allLeads.sort(function(a,b){return (b.created||0)-(a.created||0);});
 jobs=allLeads.filter(function(x){return x.status!=='sent'&&x.status!=='rejected'&&x.status!=='cancelled';});
 calcLead();upd();
-orders();renderJobs();checkLeadPop();
-if($('payLeadBox')&&$('payLeadBox').style.display==='block')renderPayLead();});}
+orders();renderJobs();renderLeadsTab();renderPaymentTab();checkLeadPop();});}
 function setPic(src){$('pic').src=src;$('pic').onclick=null;$('picText').innerText='Profile photo saved';}
 function uploadPic(inp){if(!inp.files[0])return;if(localStorage.getItem('q_pic_'+myMobile))return;
 var r=new FileReader();r.onload=function(e){var im=new Image();im.onload=function(){
@@ -267,20 +363,25 @@ function upd(){var used=jobs.length?jobs.length:(me?(me.leadsUsed||0):0);
 $('leadBal').innerText=F(lead);$('secDep').innerText=paid?F(me.security):F(0);
 $('leadInfo').innerHTML=(paid?'':'<b>5 Free Trial Leads</b><br>')+'Leads Used: <b>'+used+'</b><br>Lead Balance: '+F(lead);
 $('payBtn').style.display=paid?'none':'inline-block';
-if($('payLeadBox')&&$('payLeadBox').style.display==='block')renderPayLead();}
+renderLeadsTab();renderPaymentTab();}
 function earn(){$('eTotal').innerText=F(work);$('eComm').innerText=F(comm);
 $('eNet').innerText=F(work-comm);$('eDue').innerText=F(comm-(me?me.commPaid||0:0));
 $('eLeft').innerText=F(Math.max(0,3000-comm));$('todayEarn').innerText=F(work-comm);
 var a=$('alert');if(comm>3000){a.style.display='block';
 a.innerText='Alert: Your commission limit of Rs. 3,000 has been exceeded. Amount due: '+F(comm);}else a.style.display='none';}
-function tab(id,el){['tabHome','tabJobs','tabEarnings','tabProfile'].forEach(function(t){
+function tab(id,el){currentTab=id;
+['tabHome','tabJobs','tabEarnings','tabPayment','tabLeads','tabProfile'].forEach(function(t){
 $(t).style.display=t===id?'block':'none';});
-var n=$('nav').children;for(var i=0;i<n.length;i++)n[i].className='';el.className='active';}
+var n=$('nav').children;for(var i=0;i<n.length;i++)n[i].className='';if(el)el.className='active';
+if(id!=='tabHome')pushBack();
+if(id==='tabLeads')renderLeadsTab();
+if(id==='tabPayment')renderPaymentTab();
+$('homeBox').scrollTop=0;}
 function orders(){var b=$('orderList');if(!b)return;
 if(isTesting()){b.innerHTML='<div class="card">Your account is under testing. Please complete your pending work properly. New leads will start after activation.</div>';return;}
 if(!online){b.innerHTML='<div class="card">You are deactive. Please go active to view new orders.</div>';return;}
 var list=allLeads.filter(function(x){return x.status==='sent';});
-b.innerHTML=list.length?list.map(function(l){return '<div class="order"><b>'+l.service+'</b> <span style="color:#f3d9a0;font-size:13px">• '+(l.area||l.addr||'-')+'</span><div>'+leadId(l)+' • '+fmtTime(l.created)+' • Customer: '+(l.date||'-')+(l.time?' '+l.time:'')+' • Charge: '+F(leadPrice(l))+'</div><button class="small" onclick="accept(\''+l.id+'\')">Accept Job</button></div>';}).join('')
+b.innerHTML=list.length?list.map(function(l){return '<div class="order"><b>'+l.service+'</b> <span style="color:#f3d9a0;font-size:13px">• '+(l.area||l.addr||'-')+'</span><div>'+leadId(l)+' • '+fmtTime(l.created)+' • Customer Time: '+(l.date||'-')+(l.time?' '+l.time:'')+' • Charge: '+F(leadPrice(l))+'</div><button class="small" onclick="accept(\''+l.id+'\')">Accept Job</button></div>';}).join('')
 :'<div class="card">No new orders at the moment.</div>';}
 var accepting={};
 function accept(id){if(accepting[id]||isTesting()||isBlocked())return;accepting[id]=1;
@@ -302,7 +403,7 @@ db.collection('leads').doc(id).update({status:'rejected'}).catch(function(){});}
 function cancelJob(id){askConfirm('Cancel this job?',function(){
 for(var i=0;i<allLeads.length;i++)if(allLeads[i].id===id)allLeads[i].status='cancelled';
 jobs=allLeads.filter(function(x){return x.status!=='sent'&&x.status!=='rejected'&&x.status!=='cancelled';});
-closeJobPage();renderJobs();
+closeJobPage();renderJobs();renderLeadsTab();
 db.collection('leads').doc(id).update({status:'cancelled',cancelledAt:Date.now()})
 .catch(function(){alert('Could not cancel the job. Please try again.');});});}
 function findJob(id){for(var i=0;i<jobs.length;i++)if(jobs[i].id===id)return jobs[i];return null;}
@@ -313,15 +414,15 @@ if(!list.length){$('myJobs').innerHTML='<div class="card">No jobs found.</div>';
 $('myJobs').innerHTML=list.map(function(j){
 if(j.status==='done')return '<div class="order"><b>'+j.client+'</b><div>ID: '+leadId(j)+'</div></div>';
 return '<div class="order"><b>'+j.client+'</b> <span style="color:#f3d9a0;font-size:13px">• '+j.service+'</span><div>ID: '+leadId(j)+' • '+(j.area||j.addr||'-')+'</div><button class="small" onclick="openJob(\''+j.id+'\')">'+(j.status==='accepted'?'Start Job':'Open Job')+'</button></div>';}).join('');}
-function openJob(id){currentJobId=id;renderJobPage();$('jobBox').style.display='block';}
+function openJob(id){currentJobId=id;renderJobPage();$('jobBox').style.display='block';pushBack();}
 function closeJobPage(){$('jobBox').style.display='none';currentJobId=null;}
 function renderJobPage(){var j=findJob(currentJobId);if(!j)return;
-var h='<div class="order" style="background:rgba(0,0,0,.28)"><b style="font-size:19px">'+j.service+'</b>'
+var h='<div class="order"><b style="font-size:19px">'+j.service+'</b>'
 +'<div>ID: '+leadId(j)+'</div><div>Client: '+j.client+'</div><div>Phone: +91 '+j.phone+'</div><div>Address: '+j.addr+'</div>'
-+'<div>Lead aaya: '+fmtTime(j.created)+'</div><div>Customer time: '+(j.date||'-')+(j.time?' '+j.time:'')+'</div>'
-+'<div>Accept kiya: '+fmtTime(j.acceptedAt)+'</div>';
-if(j.startedAt)h+='<div>Start kiya: '+fmtTime(j.startedAt)+'</div>';
-if(j.finishedAt)h+='<div>Finish kiya: '+fmtTime(j.finishedAt)+'</div>';
++'<div>Lead Received: '+fmtTime(j.created)+'</div><div>Customer Time: '+(j.date||'-')+(j.time?' '+j.time:'')+'</div>'
++'<div>Accepted At: '+fmtTime(j.acceptedAt)+'</div>';
+if(j.startedAt)h+='<div>Started At: '+fmtTime(j.startedAt)+'</div>';
+if(j.finishedAt)h+='<div>Finished At: '+fmtTime(j.finishedAt)+'</div>';
 h+='<a class="call" href="tel:+91'+j.phone+'"><i class="fa-solid fa-phone"></i> Call Client</a></div>';
 if(j.status==='accepted')h+='<button onclick="setJob(\''+j.id+'\',\'started\')">Start Job</button>';
 if(j.status==='started')h+='<button onclick="setJob(\''+j.id+'\',\'finished\')">Finish Job</button>';
@@ -365,10 +466,8 @@ if(myMobile)db.collection('partners').doc(myMobile).update({online:online});}
 async function logout(){stopRing();localStorage.removeItem('q_login_mobile');localStorage.setItem('q_online','0');
 if(myMobile)try{await db.collection('partners').doc(myMobile).update({online:false});}catch(e){}
 location.reload();}
-function showPay(){$('homeBox').style.display='none';$('nav').style.display='none';$('payBox').style.display='block';}
+function showPay(){$('homeBox').style.display='none';$('nav').style.display='none';$('payBox').style.display='block';pushBack();}
 function backHome(){$('payBox').style.display='none';$('homeBox').style.display='block';$('nav').style.display='flex';}
-async function payNow(){await db.collection('partners').doc(myMobile).update({security:5000,leadDep:10000});
-$('payMsg').innerText='Payment successful. Thank you.';}
 function backLogin(){$('otpBox').style.display='none';$('loginBox').style.display='block';}
 function resetA(){localStorage.removeItem('q_login_mobile');hideBlocked();$('waitBox').style.display='none';$('loginBox').style.display='block';}
 function showNew(){$('loginBox').style.display='none';$('waitBox').style.display='none';$('newBox').style.display='block';}
@@ -376,21 +475,20 @@ function showLogin(){$('newBox').style.display='none';$('loginBox').style.displa
 function showServ(){$('newBox').style.display='none';$('serviceBox').style.display='flex';renderServ();}
 function doneServ(){if(sel.length<1)return;$('serviceBox').style.display='none';$('newBox').style.display='block';
 $('serviceBtn').innerText=sel.join(', ')+' ('+sel.length+'/5)';}
+function uploadDocuments(){var n=$('name').value.trim(),m=$('mobile').value.trim();
+var text='Hello QUIQ Team,\nI want to upload my documents for partner registration.'
++(n?'\nName: '+n:'')+(m?'\nMobile: '+m:'')
++'\nPlease find my Aadhaar Card and PAN Card attached.';
+window.open('https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(text),'_blank');}
 async function createA(){var n=$('name').value.trim(),m=$('mobile').value.trim(),h=$('homeAddress').value.trim(),
-s=$('shopAddress').value.trim(),c=$('city').value.trim(),
-ad=$('aadhaar').value.trim(),pan=$('pan').value.trim().toUpperCase();
+s=$('shopAddress').value.trim(),c=$('city').value.trim();
 if(!n||m.length!==10){alert('Please fill your name and 10 digit mobile number.');return;}
-if(ad.length!==12){alert('Please enter your 12 digit Aadhaar number.');return;}
-if(pan.length!==10){alert('Please enter your 10 digit PAN number.');return;}
 if(sel.length<1||!h||!c){alert('Please select service and fill home address and city.');return;}
 if(!photos.profile){alert('Please take your profile photo from camera.');return;}
-if(!photos.aadhaar){alert('Please take your Aadhaar card photo from camera.');return;}
-if(!photos.pan){alert('Please take your PAN card photo from camera.');return;}
 try{var old=await db.collection('partners').doc(m).get();
 if(old.exists){alert('This mobile number is already registered. Please log in.');return;}
 await db.collection('partners').doc(m).set({name:n,mobile:m,home:h,shop:s,city:c,services:sel,
-aadhaar:ad,pan:pan,profilePhoto:photos.profile,aadhaarPhoto:photos.aadhaar,
-panPhoto:photos.pan,licensePhoto:photos.license||'',
+profilePhoto:photos.profile,documentsOnWhatsApp:true,
 status:'pending',security:0,leadDep:0,leadsUsed:0,leadUsedAmt:0,work:0,commPaid:0,online:false,testing:false,created:Date.now()});
 myMobile=m;$('newBox').style.display='none';$('waitBox').style.display='block';
 }catch(e){alert('Something went wrong. Please try again.');}}
@@ -411,8 +509,7 @@ o.connect(g);g.connect(audioCtx.destination);
 o.start(audioCtx.currentTime+t/1000);o.stop(audioCtx.currentTime+t/1000+.17);});
 }catch(e){}
 if(navigator.vibrate)navigator.vibrate([400,150,400,150,400]);}
-function startRing(){if(ringTimer)return;ringOnce();
-ringTimer=setInterval(ringOnce,1600);}
+function startRing(){if(ringTimer)return;ringOnce();ringTimer=setInterval(ringOnce,1600);}
 function stopRing(){if(ringTimer){clearInterval(ringTimer);ringTimer=null;}
 if(navigator.vibrate)navigator.vibrate(0);}
 function checkLeadPop(){if(!online||!me||isTesting()||isBlocked()){stopRing();
@@ -423,9 +520,8 @@ if(x.status==='sent'&&!seenLeads[x.id]){l=x;break;}}
 if(!l){stopRing();$('leadPop').style.display='none';popId=null;return;}
 if(popId===l.id)return;
 popId=l.id;
-$('leadPopText').innerText=l.service+(l.area?' • '+l.area:'')+'\nID: '+leadId(l)+'\nLead aaya: '+fmtTime(l.created)+'\nCustomer time: '+(l.date||'-')+(l.time?' '+l.time:'')+'\nLead Charge: '+F(leadPrice(l));
-$('leadPop').style.display='block';
-startRing();
+$('leadPopText').innerText=l.service+(l.area?' • '+l.area:'')+'\nID: '+leadId(l)+'\nLead Received: '+fmtTime(l.created)+'\nCustomer Time: '+(l.date||'-')+(l.time?' '+l.time:'')+'\nLead Charge: '+F(leadPrice(l));
+$('leadPop').style.display='block';startRing();
 $('leadAccept').onclick=function(){seenLeads[l.id]=1;
 localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads));
 $('leadPop').style.display='none';popId=null;stopRing();accept(l.id);};
@@ -434,6 +530,23 @@ localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads));
 $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 </script></head>
 <body><div class="cover"></div>
+<div id="drawerBg" onclick="closeDrawer()"></div>
+<div id="drawer">
+<div class="dHead"><h2>QUIQ Partner</h2>
+<div id="dName" style="color:#fff3d6;font-size:17px">Partner</div>
+<div id="dMobile" style="color:#f3d9a0;font-size:14px;margin-top:3px">-</div></div>
+<div class="dItem" onclick="drawerGo('profile')"><i class="fa-solid fa-user"></i>Profile</div>
+<div class="dItem" onclick="drawerGo('home')"><i class="fa-solid fa-house"></i>Home</div>
+<div class="dItem" onclick="drawerGo('newLeads')"><i class="fa-solid fa-bell"></i>New Leads</div>
+<div class="dItem" onclick="drawerGo('complaints')"><i class="fa-solid fa-triangle-exclamation"></i>Complaints &amp; Warnings</div>
+<div class="dItem" onclick="drawerGo('commission')"><i class="fa-solid fa-percent"></i>Company Commission (10%)</div>
+<div class="dItem" onclick="drawerGo('support')"><i class="fa-solid fa-headset"></i>Support</div>
+<div class="dItem" onclick="drawerGo('help')"><i class="fa-solid fa-circle-question"></i>Help</div>
+<div class="dItem" onclick="drawerGo('policies')"><i class="fa-solid fa-file-lines"></i>Our Policies</div>
+</div>
+<div class="page" id="menuPage"><div class="back" onclick="closeMenuPage()">←</div>
+<h2 id="menuTitle">Menu</h2><div class="sub" id="menuSub"></div>
+<div id="menuBody"></div></div>
 <div id="confirmBox"><div class="inner">
 <div id="confirmText">Close this lead?</div>
 <div class="popBtns">
@@ -466,12 +579,14 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <div class="page" id="otpBox"><div class="back" onclick="backLogin()">←</div>
 <h2>Enter OTP</h2><div class="sub" id="otpText">OTP sent to your mobile number</div>
 <input type="tel" id="otpInput" maxlength="4" placeholder="----">
-<button onclick="verifyOtp()">Verify & Login</button>
+<button onclick="verifyOtp()">Verify &amp; Login</button>
 <button class="new" onclick="sendOtp()">Resend OTP</button>
 <div class="sub" style="margin-top:16px;color:#f6d47c;font-weight:bold">Testing OTP: 1234</div></div>
 <div class="page" id="homeBox">
 <div class="tab" id="tabHome">
-<div class="top"><div><h2>QUIQ Partner</h2><div id="welcome">Welcome, Partner</div></div>
+<div class="top"><div style="display:flex;align-items:center;gap:8px">
+<span id="menuBtn" onclick="openDrawer()"><i class="fa-solid fa-bars"></i></span>
+<div><h2 style="font-size:24px">QUIQ Partner</h2><div id="welcome">Welcome, Partner</div></div></div>
 <div><div id="onlineLabel">● Deactive</div>
 <button id="sw" class="switch" onclick="toggleOnline()"><span class="knob"></span></button></div></div>
 <div class="row"><div class="card"><b id="todayJobs">0</b><br>Today's Jobs</div>
@@ -479,7 +594,7 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <div class="card"><b>My Services</b><div class="catGrid" id="myServ"></div></div>
 <div class="card"><b>My Leads</b><br><br><span id="leadInfo">-</span><br>
 <button id="payBtn" class="small" onclick="showPay()">Pay Deposit</button></div>
-<div class="card" style="border:0"><b>New Orders</b></div><div id="orderList"></div></div>
+<div class="card"><b>New Orders</b></div><div id="orderList"></div></div>
 <div class="tab" id="tabJobs"><h2>My Jobs</h2>
 <div class="sub">Client details, job progress and payment will appear here</div>
 <input id="jobSearch" placeholder="Search by name or ID..." oninput="renderJobs()">
@@ -492,6 +607,12 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <div class="payRow"><span>Commission Due</span><b id="eDue">Rs. 0</b></div>
 <div class="payRow"><span>Commission Limit</span><b>Rs. 3,000</b></div>
 <div class="payRow"><span>Limit Remaining</span><b id="eLeft">Rs. 3,000</b></div></div>
+<div class="tab" id="tabPayment"><h2>Payment</h2>
+<div class="sub">Pay securely and view your payment history</div>
+<div id="paymentDetail"></div></div>
+<div class="tab" id="tabLeads"><h2>Leads</h2>
+<div class="sub">Your lead deposit, leads taken and remaining balance</div>
+<div id="leadsDetail"></div></div>
 <div class="tab" id="tabProfile"><h2>Profile</h2>
 <img id="pic" onclick="document.getElementById('picInput').click()">
 <input type="file" id="picInput" accept="image/*" capture="user" style="display:none" onchange="uploadPic(this)">
@@ -501,19 +622,17 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <div class="payRow"><span>City</span><b id="pCity">-</b></div>
 <div class="payRow"><span>Security Deposit<br><small>Refundable when you leave</small></span><b id="secDep">Rs. 0</b></div>
 <div class="payRow"><span>Lead Deposit Balance<br><small>Deducted as per category price</small></span><b id="leadBal" style="font-size:24px">Rs. 0</b></div>
-<button class="new" onclick="openPayLead()">Payment & Lead</button>
 <button class="new" onclick="logout()">Logout</button>
 </div></div>
 <div class="page" id="jobBox"><div class="back" onclick="closeJobPage()">←</div>
 <h2>Job Details</h2><div class="sub">Start, finish, bill and close lead here</div>
 <div id="jobDetail"></div></div>
-<div class="page" id="payLeadBox"><div class="back" onclick="closePayLead()">←</div>
-<h2>Payment & Lead</h2><div class="sub">Lead deposit and category details</div>
-<div id="payLeadDetail"></div></div>
 <div id="nav">
 <div class="active" onclick="tab('tabHome',this)"><i class="fa-solid fa-house"></i>Home</div>
 <div onclick="tab('tabJobs',this)"><i class="fa-solid fa-briefcase"></i>Jobs</div>
 <div onclick="tab('tabEarnings',this)"><i class="fa-solid fa-wallet"></i>Earnings</div>
+<div onclick="tab('tabPayment',this)"><i class="fa-solid fa-credit-card"></i>Payment</div>
+<div onclick="tab('tabLeads',this)"><i class="fa-solid fa-bullseye"></i>Leads</div>
 <div onclick="tab('tabProfile',this)"><i class="fa-solid fa-user"></i>Profile</div></div>
 <div class="page" id="payBox"><div class="back" onclick="backHome()">←</div>
 <h2>Deposit Payment</h2><div class="sub">Please pay the deposit to start receiving leads</div>
@@ -531,20 +650,11 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <input id="homeAddress" placeholder="Home Address">
 <input id="shopAddress" placeholder="Shop Address (Optional)">
 <input id="city" placeholder="City">
-<input type="tel" id="aadhaar" maxlength="12" placeholder="Aadhaar Number (12 digit)">
-<input id="pan" maxlength="10" placeholder="PAN Number" style="text-transform:uppercase">
 <button class="new camBtn" id="profileBtn" onclick="document.getElementById('profileCam').click()">Profile Photo (Camera)</button>
 <input type="file" id="profileCam" accept="image/*" capture="user" style="display:none" onchange="camPhoto(this,'profile','profileBtn','profileImg','Profile')">
 <img class="thumb" id="profileImg">
-<button class="new camBtn" id="aadhaarBtn" onclick="document.getElementById('aadhaarCam').click()">Aadhaar Card Photo (Camera)</button>
-<input type="file" id="aadhaarCam" accept="image/*" capture="environment" style="display:none" onchange="camPhoto(this,'aadhaar','aadhaarBtn','aadhaarImg','Aadhaar')">
-<img class="thumb" id="aadhaarImg">
-<button class="new camBtn" id="panBtn" onclick="document.getElementById('panCam').click()">PAN Card Photo (Camera)</button>
-<input type="file" id="panCam" accept="image/*" capture="environment" style="display:none" onchange="camPhoto(this,'pan','panBtn','panImg','PAN')">
-<img class="thumb" id="panImg">
-<button class="new camBtn" id="licenseBtn" onclick="document.getElementById('licenseCam').click()">Driving License Photo (Optional)</button>
-<input type="file" id="licenseCam" accept="image/*" capture="environment" style="display:none" onchange="camPhoto(this,'license','licenseBtn','licenseImg','License')">
-<img class="thumb" id="licenseImg">
+<button class="waBtn" onclick="uploadDocuments()"><i class="fa-brands fa-whatsapp"></i> Upload Here Your Documents</button>
+<div class="sub" style="margin-top:10px">Please send your Aadhaar Card and PAN Card photos on WhatsApp for verification.</div>
 <button onclick="createA()">Create Account</button>
 <button class="new" onclick="showLogin()">Back to Login</button></div>
 <div class="box" id="waitBox"><h2>Please Wait</h2>
