@@ -3,6 +3,8 @@
 <link rel="manifest" href="/manifest-partner.json"><meta name="theme-color" content="#2b1a12"><script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0&&!window.Capacitor)navigator.serviceWorker.register('/sw.js').catch(function(){})</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
@@ -77,17 +79,15 @@ button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gra
 .knob{width:24px;height:24px;border-radius:50%;background:#fff;position:absolute;left:3px;top:3px;transition:.25s}
 .switch.on{background:#fff3d6}.switch.on .knob{left:31px;background:#2a1605}
 .tab{display:none}#tabHome{display:block}
-#pic{width:110px;height:110px;border-radius:50%;border:2px solid #f6d47c;object-fit:cover;background:rgba(0,0,0,.3)}
+#pic{width:110px;height:110px;border-radius:50%;border:2px solid #f6d47c;object-fit:cover;background:rgba(0,0,0,.3);display:none;margin:0 auto}
+#picInitial{width:110px;height:110px;border-radius:50%;border:2px solid #f6d47c;background:linear-gradient(#f6d47c,#c9962e);color:#2a1605;font-size:48px;font-weight:bold;line-height:110px;margin:0 auto;font-family:Georgia,serif}
 #pName{font-size:24px;font-family:Georgia,serif;color:#fff3d6}
 #leadPop{display:none;position:fixed;left:14px;right:14px;top:14px;z-index:999;background:rgba(43,26,18,.72);backdrop-filter:blur(14px);color:#fff3d6;border:1.5px solid rgba(246,212,124,.85);border-radius:20px;padding:18px;text-align:left}
 #leadPop b{color:#f6d47c;font-family:Georgia,serif;letter-spacing:1px}
 #leadPopText{margin:10px 0 4px;font-size:16px;line-height:1.55;white-space:pre-line}
 .popBtns{display:flex;gap:12px;margin-top:14px}.popBtns button{flex:1;margin:0;padding:15px 6px;font-size:16px}
 #leadReject{background:transparent;color:#ff9a9a;border:1.5px solid rgba(255,107,107,.9)}
-#permBox{display:none;position:fixed;inset:0;z-index:1000;background:rgba(20,10,2,.78);backdrop-filter:blur(10px);padding:30% 32px 0;text-align:center;box-sizing:border-box}
-.camBtn{margin-top:10px;font-size:15px;padding:13px}
-.camBtn.done{background:linear-gradient(#b7e4a8,#6fbf5a);color:#123005;border:0}
-.thumb{display:none;width:100%;max-height:180px;object-fit:cover;border-radius:14px;border:1.5px solid rgba(246,212,124,.7);margin-top:8px}
+#permBox{display:none;position:fixed;inset:0;z-index:3000;background:rgba(20,10,2,.88);backdrop-filter:blur(10px);padding:26% 32px 0;text-align:center;box-sizing:border-box}
 #blockedBox{display:none;position:fixed;inset:0;z-index:2000;background:url('bg.jpg') center/cover no-repeat;padding:34% 32px 0;text-align:center;box-sizing:border-box}
 #blockedBox:before{content:'';position:absolute;inset:0;background:rgba(20,10,2,.55)}
 #blockedBox .inner{position:relative;z-index:2}
@@ -95,10 +95,14 @@ button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gra
 #blockedBox h2{font-size:30px;color:#ffb3b3}
 #blockReason{border:1px solid rgba(255,107,107,.7);border-radius:16px;background:rgba(0,0,0,.28);padding:16px;margin:16px 0;text-align:left;color:#ffd6d6;font-size:15px;line-height:1.6;white-space:pre-line}
 #drawerBg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);z-index:60}
-#drawer{position:fixed;top:0;left:-300px;width:272px;max-width:82%;height:100%;z-index:61;background:rgba(36,20,7,.86);backdrop-filter:blur(16px);border-right:1px solid rgba(246,212,124,.5);transition:left .3s;overflow-y:auto;box-sizing:border-box;padding:26px 0 40px}
+#drawer{position:fixed;top:0;left:-300px;width:272px;max-width:82%;height:100%;z-index:61;background:rgba(36,20,7,.92);backdrop-filter:blur(16px);border-right:1px solid rgba(246,212,124,.5);transition:left .3s;overflow-y:auto;overflow-x:hidden;box-sizing:border-box;padding:26px 0 40px}
+#drawer:before{content:'🏠 🔧 🛠 ⚡ 🚿 ❄ 🎨 🔩 🏠 🔧 🛠 ⚡ 🚿 ❄ 🎨 🔩 🏠 🔧 🛠 ⚡ 🚿 ❄ 🎨 🔩 🏠 🔧 🛠 ⚡ 🚿 ❄ 🎨 🔩 🏠 🔧 🛠 ⚡ 🚿 ❄ 🎨 🔩 🏠 🔧 🛠 ⚡ 🚿 ❄ 🎨 🔩';position:absolute;inset:0;font-size:24px;line-height:2.6;letter-spacing:30px;word-spacing:30px;opacity:.08;pointer-events:none;overflow:hidden;transform:rotate(-8deg) scale(1.4)}
+#drawer>*{position:relative;z-index:1}
 #drawer.open{left:0}
 #drawer .dHead{padding:0 22px 18px;border-bottom:1px solid rgba(246,212,124,.35);text-align:left}
 #drawer .dHead h2{font-size:24px}
+#dPic{width:72px;height:72px;border-radius:50%;border:2px solid #f6d47c;object-fit:cover;background:rgba(0,0,0,.3);display:none;margin-bottom:10px}
+#dInitial{width:72px;height:72px;border-radius:50%;border:2px solid #f6d47c;background:linear-gradient(#f6d47c,#c9962e);color:#2a1605;font-size:32px;font-weight:bold;line-height:72px;text-align:center;margin-bottom:10px;font-family:Georgia,serif}
 .dItem{display:flex;align-items:center;gap:14px;padding:16px 22px;color:#fff3d6;font-size:16px;cursor:pointer;text-align:left}
 .dItem i{width:22px;text-align:center;color:#f6d47c;font-size:18px}
 .dItem:active{background:rgba(246,212,124,.15)}
@@ -106,6 +110,10 @@ button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gra
 .policy b{color:#fff3d6}
 .empty{text-align:center;padding:34px 16px;color:#f3d9a0;line-height:1.7}
 .empty i{font-size:44px;color:#f6d47c;display:block;margin-bottom:12px}
+#locMap{height:320px;border-radius:16px;border:1.5px solid rgba(246,212,124,.7);margin:12px 0;z-index:1}
+.radiusRow{display:flex;gap:10px;margin:12px 0}
+.radiusBtn{flex:1;margin:0;padding:13px 4px;font-size:15px;background:rgba(255,243,214,.06);color:#ffe9b0;border:1.5px solid rgba(246,212,124,.85)}
+.radiusBtn.selected{background:linear-gradient(#f6d47c,#c9962e);color:#2a1605;border:0}
 </style>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyAm-6R85DjHjSdTXUcQQ4F1Pth5WCOLPBw",authDomain:"quiq-partner.firebaseapp.com",projectId:"quiq-partner",storageBucket:"quiq-partner.firebasestorage.app",messagingSenderId:"661870531462",appId:"1:661870531462:web:a927a9afce40fb65581207"});
@@ -113,7 +121,7 @@ var db=firebase.firestore();
 var WA_NUMBER='919916830081';
 var PAYMENT_LINK=''; /* Add payment link here later */
 var sel=[],online=false,cats=[],catList=[],lead=0,paid=false,work=0,comm=0,jobs=[],myMobile='',me=null,allLeads=[],blockedShown=false,currentJobId=null,confirmFn=null,currentTab='tabHome',supportType='Support',menuKind='';
-var photos={profile:''};
+var locMap=null,locMarker=null,locCircle=null,selLat=null,selLng=null,selRadius=10;
 var PRICE={"AC Repair":320,"Beautycian":250,"Bike repair":250,"Car ac":400,"Car repair services":450,"Carpenter":300,"Caterers & canteen":600,"Cctv installation repair":380,"Chimney":400,"Cooler":200,"Decorate & and event management":600,"Dishwasher":400,"Electracian":250,"Fridge Repair":320,"Geyser repair":280,"Home cleaning":450,"Home painting":1000,"Industrial Appliances repair":800,"Interior":1500,"Laptop Repair":450,"Mehendi":250,"Microwave oven Repair":350,"OTG repair":200,"Pest control":250,"Plumber":280,"Pop design":1200,"Sump cleaning":350,"Tailoring services":300,"Tv repair":300,"Ups":320,"Washing Machine":320,"Water purifier":280,"Welding":300};
 function F(n){return 'Rs. '+Math.round(n||0).toLocaleString('en-IN');}
 function $(i){return document.getElementById(i);}
@@ -132,11 +140,18 @@ function isBlocked(){return !!(me&&me.status==='blocked');}
 function isNative(){return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());}
 function fmtTime(t){if(!t)return '-';var d=new Date(t);if(isNaN(d))return String(t);
 return d.toLocaleDateString('en-IN')+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}
+function setPic(src){var name=(me&&me.name)||'P';var initial=name.trim().charAt(0).toUpperCase()||'P';
+$('picInitial').innerText=initial;$('dInitial').innerText=initial;
+if(src){$('pic').src=src;$('pic').style.display='block';$('picInitial').style.display='none';
+$('dPic').src=src;$('dPic').style.display='block';$('dInitial').style.display='none';}
+else{$('pic').style.display='none';$('picInitial').style.display='block';
+$('dPic').style.display='none';$('dInitial').style.display='block';}}
 function openDrawer(){$('drawerBg').style.display='block';setTimeout(function(){$('drawer').className='open';},10);pushBack();}
 function closeDrawer(){$('drawer').className='';$('drawerBg').style.display='none';}
 function drawerGo(action){closeDrawer();
 if(action==='profile')tab('tabProfile',$('nav').children[5]);
 else if(action==='home')tab('tabHome',$('nav').children[0]);
+else if(action==='location')openMenuPage('location');
 else if(action==='newLeads')openMenuPage('newLeads');
 else if(action==='complaints')openMenuPage('complaints');
 else if(action==='commission')openMenuPage('commission');
@@ -145,6 +160,21 @@ else if(action==='help'){supportType='Help';openMenuPage('support');}
 else if(action==='policies')openMenuPage('policies');}
 function closeMenuPage(){$('menuPage').style.display='none';menuKind='';}
 function openMenuPage(kind){menuKind=kind;pushBack();var t=$('menuTitle'),s=$('menuSub'),b=$('menuBody');
+if(kind==='location'){t.innerText='My Location';s.innerText='Set your work location and service area';
+selRadius=(me&&me.locRadius)?+me.locRadius:10;
+selLat=(me&&me.setLat!=null)?+me.setLat:((me&&me.lat!=null)?+me.lat:null);
+selLng=(me&&me.setLng!=null)?+me.setLng:((me&&me.lng!=null)?+me.lng:null);
+b.innerHTML='<div id="locMap"></div>'
++'<div class="sub">Tap on the map or drag the pin to set your exact location.</div>'
++'<button class="new" onclick="useMyLocation()"><i class="fa-solid fa-location-crosshairs"></i> Use My Current Location</button>'
++'<input id="locArea" placeholder="Area Name (Optional)" value="'+esc(me?me.locArea:'')+'">'
++'<div class="secHead"><i class="fa-solid fa-circle-dot"></i>Service Area</div>'
++'<div class="radiusRow">'
++[5,10,15,20].map(function(r){return '<button class="radiusBtn'+(r===selRadius?' selected':'')+'" id="radius'+r+'" onclick="setRadius('+r+')">'+r+' km</button>';}).join('')
++'</div>'
++'<button onclick="saveLocation()">Save Location</button>'
++'<div class="sub" id="locMsg" style="margin-top:14px"></div>';
+$('menuPage').style.display='block';setTimeout(initLocMap,60);return;}
 if(kind==='newLeads'){t.innerText='New Leads';s.innerText='New work requests for you will appear here';
 var list=allLeads.filter(function(x){return x.status==='sent';});
 b.innerHTML=(!online)?'<div class="empty"><i class="fa-solid fa-power-off"></i>You are currently deactive.<br>Please go active from the home page to receive new leads.</div>'
@@ -178,6 +208,38 @@ b.innerHTML='<textarea id="supportText" placeholder="Write your message here..."
 +'<button id="supportSendBtn" onclick="sendSupport()">Send</button>'
 +'<div class="sub" id="supportMsg" style="margin-top:16px"></div>';}
 $('menuPage').style.display='block';}
+function initLocMap(){var lat=selLat!=null?selLat:12.9716,lng=selLng!=null?selLng:77.5946;
+if(locMap){locMap.remove();locMap=null;}
+locMap=L.map('locMap').setView([lat,lng],13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(locMap);
+locMarker=L.marker([lat,lng],{draggable:true}).addTo(locMap);
+locCircle=L.circle([lat,lng],{radius:selRadius*1000,color:'#c9962e',fillColor:'#f6d47c',fillOpacity:.18}).addTo(locMap);
+if(selLat==null){selLat=lat;selLng=lng;}
+locMarker.on('dragend',function(){var p=locMarker.getLatLng();setLocPoint(p.lat,p.lng,false);});
+locMap.on('click',function(e){setLocPoint(e.latlng.lat,e.latlng.lng,false);});
+setTimeout(function(){locMap.invalidateSize();},150);}
+function setLocPoint(lat,lng,move){selLat=lat;selLng=lng;
+if(locMarker)locMarker.setLatLng([lat,lng]);
+if(locCircle)locCircle.setLatLng([lat,lng]);
+if(move&&locMap)locMap.setView([lat,lng],15);}
+function setRadius(r){selRadius=r;
+[5,10,15,20].forEach(function(x){$('radius'+x).className='radiusBtn'+(x===r?' selected':'');});
+if(locCircle)locCircle.setRadius(r*1000);}
+function useMyLocation(){$('locMsg').innerText='Getting your location...';
+if(!navigator.geolocation){$('locMsg').innerText='Location is not available on this device.';return;}
+navigator.geolocation.getCurrentPosition(function(p){
+setLocPoint(p.coords.latitude,p.coords.longitude,true);
+$('locMsg').innerText='Current location selected. Please tap Save Location.';},
+function(){$('locMsg').innerText='Could not get your location. Please allow location permission or tap on the map.';},
+{timeout:8000});}
+async function saveLocation(){if(selLat==null||selLng==null){
+$('locMsg').innerText='Please select your location on the map first.';return;}
+$('locMsg').innerText='Saving...';
+try{await db.collection('partners').doc(myMobile).update({
+setLat:selLat,setLng:selLng,locArea:$('locArea').value.trim(),
+locRadius:selRadius,locUpdated:Date.now()});
+$('locMsg').innerText='Location saved successfully.';}
+catch(e){$('locMsg').innerText='Could not save. Please check your internet and try again.';}}
 async function sendSupport(){var msg=$('supportText').value.trim();
 if(!msg){$('supportMsg').innerText='Please write your message first.';return;}
 var btn=$('supportSendBtn');btn.innerText='Sending...';btn.disabled=true;
@@ -224,6 +286,7 @@ try{history.pushState({q:1},'');}catch(e){}}
 window.addEventListener('popstate',function(){backPushed=false;handleBack();});
 document.addEventListener('backbutton',function(e){e.preventDefault();handleBack(true);},false);
 function handleBack(native){
+if($('permBox').style.display==='block')return;
 if($('drawer').className==='open'){closeDrawer();if(!native)pushBack();return;}
 if($('menuPage').style.display==='block'){closeMenuPage();if(!native)pushBack();return;}
 if($('jobBox').style.display==='block'){closeJobPage();if(!native)pushBack();return;}
@@ -264,32 +327,50 @@ messaging.onMessage(function(payload){checkLeadPop();});
 function askLocation(){return new Promise(function(res){
 if(!navigator.geolocation)return res(false);
 var done=false;
-setTimeout(function(){if(!done){done=true;res(false);}},6000);
+setTimeout(function(){if(!done){done=true;res(false);}},8000);
 navigator.geolocation.getCurrentPosition(function(p){
 if(myMobile)db.collection('partners').doc(myMobile).update({lat:p.coords.latitude,lng:p.coords.longitude,locUpdated:Date.now()}).catch(function(){});
-if(!done){done=true;res(true);}},function(){if(!done){done=true;res(false);}},{timeout:5000});});}
+if(!done){done=true;res(true);}},function(){if(!done){done=true;res(false);}},{timeout:7000});});}
+async function permStatus(){
+if(isNative()){var LN=capPlugin('LocalNotifications'),GEO=capPlugin('Geolocation');
+var notif=false,loc=false;
+try{if(LN){var p=await LN.checkPermissions();notif=p.display==='granted';}}catch(e){}
+try{if(GEO){var g=await GEO.checkPermissions();loc=g.location==='granted'||g.coarseLocation==='granted';}
+else if(navigator.permissions){var q=await navigator.permissions.query({name:'geolocation'});loc=q.state==='granted';}}catch(e){}
+return{notif:notif,loc:loc};}
+var notif2=('Notification' in window&&Notification.permission==='granted'),loc2=false;
+try{if(navigator.permissions){var q2=await navigator.permissions.query({name:'geolocation'});loc2=q2.state==='granted';}}catch(e){}
+return{notif:notif2,loc:loc2};}
 async function checkPerms(){if(blockedShown)return false;
-if(isNative()){$('permBox').style.display='none';askLocation();
-if(typeof initNativeNotif==='function')initNativeNotif();return true;}
-var notif=('Notification' in window&&Notification.permission==='granted');
-if(notif||localStorage.getItem('q_perm_skip')==='1'){
-$('permBox').style.display='none';askLocation();setupPush();return true;}
+var st=await permStatus();
+if(st.notif&&st.loc){$('permBox').style.display='none';
+askLocation();setupPush();
+if(isNative()&&typeof initNativeNotif==='function')initNativeNotif();
+return true;}
 $('permBox').style.display='block';
-$('permText').innerText='Notification permission is required to receive lead alerts.\n• Notification pending';
+$('permText').innerText='Location and Notification permissions are required to use QUIQ Partner.\n\n'
++(st.loc?'✓ Location allowed':'• Location pending')+'\n'
++(st.notif?'✓ Notification allowed':'• Notification pending');
 return false;}
-function skipPerms(){localStorage.setItem('q_perm_skip','1');
-$('permBox').style.display='none';askLocation();}
 async function givePerms(){$('permBtn').innerText='Requesting permission...';
-try{if('Notification' in window){
+try{
+if(isNative()){var LN=capPlugin('LocalNotifications'),GEO=capPlugin('Geolocation');
+if(LN)await LN.requestPermissions();
+if(GEO)await GEO.requestPermissions();}
+else if('Notification' in window){
 await Promise.race([Notification.requestPermission(),
-new Promise(function(r){setTimeout(r,6000);})]);}}catch(e){}
-askLocation();
-var notif=('Notification' in window&&Notification.permission==='granted');
-if(notif){localStorage.removeItem('q_perm_skip');
-$('permBox').style.display='none';setupPush();}
-else{$('permBtn').innerText='Allow Permission Again';
-$('permText').innerText='Notification popup did not appear.\nPlease open QUIQ Partner in your phone Settings and turn on Notification.\n\nOr tap Continue Anyway to use the app.';}}
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&me&&!blockedShown)checkPerms();});
+new Promise(function(r){setTimeout(r,6000);})]);}
+}catch(e){}
+await askLocation();
+var ok=await checkPerms();
+if(!ok){$('permBtn').innerText='Allow Permission Again';
+var st=await permStatus();
+$('permText').innerText='Location and Notification permissions are required to use QUIQ Partner.\n\n'
++(st.loc?'✓ Location allowed':'• Location pending')+'\n'
++(st.notif?'✓ Notification allowed':'• Notification pending')
++'\n\nIf the permission popup did not appear, please open QUIQ Partner in your phone Settings, go to Permissions, and turn on Location and Notification. Then come back to the app.';}
+else $('permBtn').innerText='Allow Permission';}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!blockedShown)checkPerms();});
 async function sendOtp(){var m=$('loginMobile').value.trim();
 if(m.length!==10){alert('Please enter your 10 digit mobile number.');return;}
 try{var doc=await db.collection('partners').doc(m).get();
@@ -313,7 +394,8 @@ db.collection('partners').doc(myMobile).onSnapshot(function(d){if(!d.exists)retu
 if(isBlocked()){showBlocked(me.blockReason);return;}
 if(blockedShown&&me.status==='approved'){hideBlocked();
 $('otpInput').value='1234';verifyOtp();return;}
-cats=me.services||[];renderCats();
+cats=me.services||[];renderCats();setPic(me.profilePhoto||'');
+$('dName').innerText=me.name;$('pName').innerText=me.name;
 work=me.work||0;comm=Math.round(work*.1);calcLead();upd();earn();
 if(isTesting()&&online){online=false;localStorage.setItem('q_online','0');stopRing();
 db.collection('partners').doc(myMobile).update({online:false}).catch(function(){});}
@@ -332,9 +414,7 @@ cats=me.services||[];work=me.work||0;comm=Math.round(work*.1);calcLead();
 $('welcome').innerText='Welcome, '+me.name;$('pName').innerText=me.name;
 $('dName').innerText=me.name;$('dMobile').innerText='+91 '+me.mobile;
 $('pMobile').innerText=me.mobile;$('pCity').innerText=me.city;
-renderCats();
-if(me.profilePhoto)setPic(me.profilePhoto);
-else{var p=localStorage.getItem('q_pic_'+myMobile);if(p)setPic(p);}
+renderCats();setPic(me.profilePhoto||'');
 $('otpBox').style.display='none';$('loginBox').style.display='none';upd();earn();
 $('homeBox').style.display='block';$('nav').style.display='flex';
 tab('tabHome',$('nav').children[0]);
@@ -349,23 +429,6 @@ jobs=allLeads.filter(function(x){return x.status!=='sent'&&x.status!=='rejected'
 calcLead();upd();
 orders();renderJobs();renderLeadsTab();renderPaymentTab();checkLeadPop();
 if(menuKind==='newLeads'&&$('menuPage').style.display==='block')openMenuPage('newLeads');});}
-function setPic(src){$('pic').src=src;$('pic').onclick=null;$('picText').innerText='Profile photo saved';}
-function uploadPic(inp){if(!inp.files[0])return;if(localStorage.getItem('q_pic_'+myMobile))return;
-var r=new FileReader();r.onload=function(e){var im=new Image();im.onload=function(){
-var c=document.createElement('canvas');c.width=c.height=300;var x=c.getContext('2d');
-var z=Math.min(im.width,im.height);x.drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,300,300);
-var d=c.toDataURL('image/jpeg',.8);try{localStorage.setItem('q_pic_'+myMobile,d);}catch(err){}setPic(d);};
-im.src=e.target.result;};r.readAsDataURL(inp.files[0]);}
-function camPhoto(inp,key,btnId,imgId,label){if(!inp.files[0])return;
-var r=new FileReader();r.onload=function(e){var im=new Image();im.onload=function(){
-var max=900,sc=Math.min(1,max/Math.max(im.width,im.height));
-var c=document.createElement('canvas');
-c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
-c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-photos[key]=c.toDataURL('image/jpeg',.6);
-var t=$(imgId);t.src=photos[key];t.style.display='block';
-var b=$(btnId);b.className='new camBtn done';b.innerText='✓ '+label+' Photo Done';
-};im.src=e.target.result;};r.readAsDataURL(inp.files[0]);}
 function upd(){
 $('leadBal').innerText=F(lead);$('secDep').innerText=paid?F(me.security):F(0);
 var rating=(me&&me.rating)?+me.rating:5;
@@ -497,11 +560,10 @@ async function createA(){var n=$('name').value.trim(),m=$('mobile').value.trim()
 s=$('shopAddress').value.trim(),c=$('city').value.trim();
 if(!n||m.length!==10){alert('Please fill your name and 10 digit mobile number.');return;}
 if(sel.length<1||!h||!c){alert('Please select service and fill home address and city.');return;}
-if(!photos.profile){alert('Please take your profile photo from camera.');return;}
 try{var old=await db.collection('partners').doc(m).get();
 if(old.exists){alert('This mobile number is already registered. Please log in.');return;}
 await db.collection('partners').doc(m).set({name:n,mobile:m,home:h,shop:s,city:c,services:sel,
-profilePhoto:photos.profile,documentsOnWhatsApp:true,
+profilePhoto:'',documentsOnWhatsApp:true,
 status:'pending',security:0,leadDep:0,leadsUsed:0,leadUsedAmt:0,work:0,commPaid:0,online:false,testing:false,created:Date.now()});
 myMobile=m;$('newBox').style.display='none';$('waitBox').style.display='block';
 }catch(e){alert('Something went wrong. Please try again.');}}
@@ -546,10 +608,12 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <div id="drawerBg" onclick="closeDrawer()"></div>
 <div id="drawer">
 <div class="dHead"><h2>QUIQ Partner</h2>
+<img id="dPic"><div id="dInitial">P</div>
 <div id="dName" style="color:#fff3d6;font-size:17px">Partner</div>
 <div id="dMobile" style="color:#f3d9a0;font-size:14px;margin-top:3px">-</div></div>
 <div class="dItem" onclick="drawerGo('profile')"><i class="fa-solid fa-user"></i>Profile</div>
 <div class="dItem" onclick="drawerGo('home')"><i class="fa-solid fa-house"></i>Home</div>
+<div class="dItem" onclick="drawerGo('location')"><i class="fa-solid fa-location-dot"></i>My Location</div>
 <div class="dItem" onclick="drawerGo('newLeads')"><i class="fa-solid fa-bell"></i>New Leads</div>
 <div class="dItem" onclick="drawerGo('complaints')"><i class="fa-solid fa-triangle-exclamation"></i>Complaints &amp; Warnings</div>
 <div class="dItem" onclick="drawerGo('commission')"><i class="fa-solid fa-percent"></i>Company Commission (10%)</div>
@@ -576,8 +640,7 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 </div></div>
 <div id="permBox"><h2>Permission Required</h2>
 <div class="sub" id="permText" style="white-space:pre-line"></div>
-<button id="permBtn" onclick="givePerms()">Allow Permission</button>
-<button class="new" onclick="skipPerms()">Continue Anyway</button></div>
+<button id="permBtn" onclick="givePerms()">Allow Permission</button></div>
 <div id="leadPop"><b style="font-size:20px">New Lead Received!</b>
 <div id="leadPopText"></div>
 <div class="popBtns">
@@ -603,8 +666,8 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <div><div id="onlineLabel">● Deactive</div>
 <button id="sw" class="switch" onclick="toggleOnline()"><span class="knob"></span></button></div></div>
 <div class="row" style="margin-top:14px">
-<div class="statCard"><i class="fa-solid fa-briefcase"></i><b id="todayJobs">0</b><span>Today's Jobs</span></div>
-<div class="statCard"><i class="fa-solid fa-wallet"></i><b id="todayEarn">Rs. 0</b><span>Today's Earnings</span></div></div>
+<div class="statCard"><i class="fa-solid fa-briefcase"></i><b id="todayJobs">0</b><span>Total Jobs</span></div>
+<div class="statCard"><i class="fa-solid fa-wallet"></i><b id="todayEarn">Rs. 0</b><span>Total Earnings</span></div></div>
 <div class="secHead"><i class="fa-solid fa-screwdriver-wrench"></i>My Services</div>
 <div class="catGrid" id="myServ"></div>
 <div class="ratingCard">
@@ -634,9 +697,8 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <div class="sub">Your lead deposit, leads taken and remaining balance</div>
 <div id="leadsDetail"></div></div>
 <div class="tab" id="tabProfile"><h2>Profile</h2>
-<img id="pic" onclick="document.getElementById('picInput').click()">
-<input type="file" id="picInput" accept="image/*" capture="user" style="display:none" onchange="uploadPic(this)">
-<div class="sub" id="picText">Please tap to upload your photo (one time only)</div>
+<img id="pic"><div id="picInitial">P</div>
+<div class="sub" id="picText" style="margin-top:10px">Profile photo is managed by admin</div>
 <div id="pName">Partner</div><div class="catGrid" id="pServ"></div>
 <div class="payRow" style="margin-top:18px"><span>Mobile</span><b id="pMobile">-</b></div>
 <div class="payRow"><span>City</span><b id="pCity">-</b></div>
@@ -670,9 +732,6 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <input id="homeAddress" placeholder="Home Address">
 <input id="shopAddress" placeholder="Shop Address (Optional)">
 <input id="city" placeholder="City">
-<button class="new camBtn" id="profileBtn" onclick="document.getElementById('profileCam').click()">Profile Photo (Camera)</button>
-<input type="file" id="profileCam" accept="image/*" capture="user" style="display:none" onchange="camPhoto(this,'profile','profileBtn','profileImg','Profile')">
-<img class="thumb" id="profileImg">
 <button class="waBtn" onclick="uploadDocuments()"><i class="fa-brands fa-whatsapp"></i> Upload Here Your Documents</button>
 <div class="sub" style="margin-top:10px">Please send your Aadhaar Card and PAN Card photos on WhatsApp for verification.</div>
 <button onclick="createA()">Create Account</button>
@@ -700,6 +759,7 @@ if(i>-1)sel.splice(i,1);else{if(sel.length>=5)return;sel.push(n);}renderServ();}
 var savedMobile=localStorage.getItem('q_login_mobile');
 if(savedMobile&&savedMobile.length===10){myMobile=savedMobile;
 $('otpInput').value='1234';verifyOtp();}
+checkPerms();
 </script>
 <script>
 // ===== Native Notification Accept / Reject (fixed) =====
