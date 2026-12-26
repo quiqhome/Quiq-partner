@@ -19,7 +19,7 @@ body:before{content:'🏠 🔧 🛠 ⚡ 🚿 ❄ 🎨 🔩 🏠 🔧 🛠 ⚡ �
 #serviceBox{display:none;flex-direction:column;overflow:hidden;padding:22px 16px;background-color:rgba(36,20,7,.88);background-image:radial-gradient(rgba(246,212,124,.13) 1.5px,transparent 1.6px);background-size:26px 26px}
 #jobBox,#menuPage{display:none;z-index:40;padding:22px 16px 100px;background-color:rgba(36,20,7,.82);backdrop-filter:blur(8px);background-image:radial-gradient(rgba(246,212,124,.13) 1.5px,transparent 1.6px);background-size:26px 26px}
 .catGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
-.catBox{border:1px solid rgba(246,212,124,.4);border-radius:16px;background:rgba(255,243,214,.08);backdrop-filter:blur(8px);color:#ffe9b0;padding:12px 4px 10px;font-size:11px;line-height:1.5;box-sizing:border-box;text-align:center}
+.catBox{border:1px solid rgba(246,212,124,.4);border-radius:14px;background:linear-gradient(160deg,rgba(255,243,214,.13),rgba(255,243,214,.03));backdrop-filter:blur(10px);box-shadow:0 8px 22px rgba(0,0,0,.30);color:#ffe9b0;padding:12px 4px 10px;font-size:11px;line-height:1.5;box-sizing:border-box;text-align:center}
 .catBox b{color:#fff3d6;font-size:12px}.catBox .price{font-size:11px;font-weight:bold;color:#f6d47c}
 #confirmBox{display:none;position:fixed;inset:0;z-index:1500;background:rgba(20,10,2,.78);backdrop-filter:blur(10px);padding:55% 32px 0;text-align:center;box-sizing:border-box}
 #confirmBox .inner{border:1.5px solid rgba(246,212,124,.85);border-radius:20px;background:rgba(43,26,18,.92);padding:22px 18px}
@@ -30,7 +30,7 @@ h2{margin:4px 0 6px;font-family:Georgia,serif;font-weight:normal;letter-spacing:
 input,textarea{width:100%;box-sizing:border-box;padding:14px 6px;margin:10px 0;border:0;border-bottom:1.5px solid rgba(246,212,124,.75);background:transparent;color:#fff;font-size:17px;outline:none;font-family:inherit}
 input::placeholder,textarea::placeholder{color:rgba(255,233,176,.75)}
 #searchBox,#jobSearch{border:1px solid rgba(246,212,124,.6);border-radius:30px;padding:13px 18px;background:rgba(0,0,0,.18)}
-#supportText{border:1px solid rgba(246,212,124,.6);border-radius:18px;padding:16px;background:rgba(255,243,214,.07);backdrop-filter:blur(8px);min-height:150px;resize:none}
+#supportText{border:1px solid rgba(246,212,124,.6);border-radius:14px;padding:16px;background:rgba(255,243,214,.07);backdrop-filter:blur(8px);min-height:150px;resize:none}
 #otpInput{text-align:center;font-size:30px;letter-spacing:14px}
 button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gradient(#f6d47c,#c9962e);color:#2a1605;font-size:17px;font-weight:bold;margin-top:16px;cursor:pointer}
 .new{background:rgba(255,243,214,.06);backdrop-filter:blur(8px);color:#ffe9b0;border:1.5px solid rgba(246,212,124,.85)}
@@ -40,16 +40,27 @@ button{width:100%;padding:15px;border:0;border-radius:30px;background:linear-gra
 .call{display:inline-block;padding:10px 24px;margin:10px 8px 0 0;border-radius:30px;background:#fff3d6;color:#2a1605;font-weight:bold;text-decoration:none}
 #count{display:inline-block;padding:7px 22px;border:1px solid rgba(246,212,124,.7);border-radius:30px;font-weight:bold;color:#ffe9b0}
 #serviceList{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr 1fr;grid-auto-rows:minmax(122px,auto);gap:10px;margin:12px 0;align-content:start;padding:2px}
-.service{position:relative;border:1px solid rgba(246,212,124,.4);border-radius:16px;background:rgba(255,243,214,.08);backdrop-filter:blur(8px);color:#ffe9b0;padding:12px 4px 10px;font-size:11px;line-height:1.35;min-height:122px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center}
+.service{position:relative;border:1px solid rgba(246,212,124,.4);border-radius:14px;background:linear-gradient(160deg,rgba(255,243,214,.13),rgba(255,243,214,.03));backdrop-filter:blur(10px);color:#ffe9b0;padding:12px 4px 10px;font-size:11px;line-height:1.35;min-height:122px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center}
 .service .icon{width:38px;height:38px;border:1px solid rgba(246,212,124,.55);border-radius:50%;line-height:38px;font-size:16px;color:#f6d47c;margin-bottom:7px}
 .service .price{font-size:11px;font-weight:bold;color:#f6d47c;margin-top:auto;padding-top:5px}
 .tick{display:none;position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#2a1605;color:#f6d47c;font-size:12px;font-weight:bold;line-height:20px}
 .service.selected{background:linear-gradient(#f8dc96,#d9a441);color:#2a1605;font-weight:bold}
 .service.selected .icon{color:#2a1605}.service.selected .price{color:#2a1605}.service.selected .tick{display:block}
-.card{border:1px solid rgba(246,212,124,.35);border-radius:18px;background:rgba(255,243,214,.07);backdrop-filter:blur(8px);padding:16px;margin:10px 0;text-align:left}
+.card{border:1px solid rgba(246,212,124,.35);border-radius:14px;background:linear-gradient(160deg,rgba(255,243,214,.13),rgba(255,243,214,.03));backdrop-filter:blur(10px);box-shadow:0 8px 22px rgba(0,0,0,.30);padding:16px;margin:10px 0;text-align:left}
 .card b{color:#f6d47c;font-size:18px}
-.row{display:flex;gap:12px}.row .card{flex:1;text-align:center}
-.order{border:1px solid rgba(246,212,124,.45);border-radius:16px;background:rgba(255,243,214,.07);backdrop-filter:blur(8px);padding:12px;margin:8px 0;text-align:left}
+.row{display:flex;gap:12px}
+.secHead{display:flex;align-items:center;gap:8px;text-align:left;margin:20px 2px 10px;color:#fff3d6;font-family:Georgia,serif;letter-spacing:1px;font-size:17px}
+.secHead i{color:#f6d47c}
+.statCard{flex:1;border:1px solid rgba(246,212,124,.35);border-radius:14px;background:linear-gradient(160deg,rgba(255,243,214,.14),rgba(255,243,214,.03));backdrop-filter:blur(10px);box-shadow:0 8px 22px rgba(0,0,0,.35);padding:14px 8px;text-align:center}
+.statCard i{font-size:20px;color:#f6d47c}
+.statCard b{display:block;font-size:24px;color:#fff3d6;margin:6px 0 2px}
+.statCard span{font-size:11.5px;color:#f3d9a0}
+.ratingCard{border:1px solid rgba(246,212,124,.45);border-radius:14px;background:linear-gradient(160deg,rgba(246,212,124,.20),rgba(255,243,214,.04));backdrop-filter:blur(10px);box-shadow:0 8px 22px rgba(0,0,0,.35);padding:18px 14px;text-align:center;margin:10px 0}
+.stars{font-size:26px;color:#f6d47c;letter-spacing:4px}
+.stars .off{color:rgba(246,212,124,.3)}
+.ratingVal{font-size:30px;font-weight:bold;color:#fff3d6;margin-top:4px}
+.ratingCard .rLabel{color:#f3d9a0;font-size:13px;letter-spacing:1px}
+.order{border:1px solid rgba(246,212,124,.45);border-radius:14px;background:linear-gradient(160deg,rgba(255,243,214,.13),rgba(255,243,214,.03));backdrop-filter:blur(10px);box-shadow:0 8px 22px rgba(0,0,0,.30);padding:12px;margin:8px 0;text-align:left}
 .order b{color:#fff3d6;font-size:15px}.order div{margin-top:3px;color:#f3d9a0;font-size:13px;line-height:1.6}
 .order input{font-size:16px;padding:10px 6px;margin:4px 0}.order .small{padding:8px 18px;font-size:14px;margin-top:8px}
 .total{font-size:18px;color:#fff3d6;font-weight:bold;border-top:1px solid rgba(246,212,124,.5);padding-top:10px;margin-top:10px}
@@ -101,7 +112,7 @@ firebase.initializeApp({apiKey:"AIzaSyAm-6R85DjHjSdTXUcQQ4F1Pth5WCOLPBw",authDom
 var db=firebase.firestore();
 var WA_NUMBER='919916830081';
 var PAYMENT_LINK=''; /* Add payment link here later */
-var sel=[],online=false,cats=[],catList=[],lead=0,paid=false,work=0,comm=0,jobs=[],myMobile='',me=null,allLeads=[],blockedShown=false,currentJobId=null,confirmFn=null,currentTab='tabHome',supportType='Support';
+var sel=[],online=false,cats=[],catList=[],lead=0,paid=false,work=0,comm=0,jobs=[],myMobile='',me=null,allLeads=[],blockedShown=false,currentJobId=null,confirmFn=null,currentTab='tabHome',supportType='Support',menuKind='';
 var photos={profile:''};
 var PRICE={"AC Repair":320,"Beautycian":250,"Bike repair":250,"Car ac":400,"Car repair services":450,"Carpenter":300,"Caterers & canteen":600,"Cctv installation repair":380,"Chimney":400,"Cooler":200,"Decorate & and event management":600,"Dishwasher":400,"Electracian":250,"Fridge Repair":320,"Geyser repair":280,"Home cleaning":450,"Home painting":1000,"Industrial Appliances repair":800,"Interior":1500,"Laptop Repair":450,"Mehendi":250,"Microwave oven Repair":350,"OTG repair":200,"Pest control":250,"Plumber":280,"Pop design":1200,"Sump cleaning":350,"Tailoring services":300,"Tv repair":300,"Ups":320,"Washing Machine":320,"Water purifier":280,"Welding":300};
 function F(n){return 'Rs. '+Math.round(n||0).toLocaleString('en-IN');}
@@ -121,7 +132,6 @@ function isBlocked(){return !!(me&&me.status==='blocked');}
 function isNative(){return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());}
 function fmtTime(t){if(!t)return '-';var d=new Date(t);if(isNaN(d))return String(t);
 return d.toLocaleDateString('en-IN')+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}
-/* ===== Drawer Menu ===== */
 function openDrawer(){$('drawerBg').style.display='block';setTimeout(function(){$('drawer').className='open';},10);pushBack();}
 function closeDrawer(){$('drawer').className='';$('drawerBg').style.display='none';}
 function drawerGo(action){closeDrawer();
@@ -133,8 +143,8 @@ else if(action==='commission')openMenuPage('commission');
 else if(action==='support'){supportType='Support';openMenuPage('support');}
 else if(action==='help'){supportType='Help';openMenuPage('support');}
 else if(action==='policies')openMenuPage('policies');}
-function closeMenuPage(){$('menuPage').style.display='none';}
-function openMenuPage(kind){pushBack();var t=$('menuTitle'),s=$('menuSub'),b=$('menuBody');
+function closeMenuPage(){$('menuPage').style.display='none';menuKind='';}
+function openMenuPage(kind){menuKind=kind;pushBack();var t=$('menuTitle'),s=$('menuSub'),b=$('menuBody');
 if(kind==='newLeads'){t.innerText='New Leads';s.innerText='New work requests for you will appear here';
 var list=allLeads.filter(function(x){return x.status==='sent';});
 b.innerHTML=(!online)?'<div class="empty"><i class="fa-solid fa-power-off"></i>You are currently deactive.<br>Please go active from the home page to receive new leads.</div>'
@@ -181,7 +191,6 @@ $('menuBody').innerHTML='<div class="empty"><i class="fa-solid fa-circle-check">
 +'<b style="color:#fff3d6;font-size:20px">Sent Successfully</b><br>Our staff will contact you shortly.</div>';
 }catch(e){btn.innerText='Send';btn.disabled=false;
 $('supportMsg').innerText='Your message could not be sent. Please check your internet and try again.';}}
-/* ===== Leads Tab ===== */
 function renderLeadsTab(){if(!me||!$('leadsDetail'))return;
 var pkg=(me.leadDep||0)>0?me.leadDep:1500;
 var total=totalDeducted();
@@ -191,10 +200,9 @@ $('leadsDetail').innerHTML=
 +'<div class="payRow"><span>Leads Taken</span><b>'+jobs.length+'</b></div>'
 +'<div class="payRow"><span>Total Deducted</span><b>'+F(total)+'</b></div>'
 +'<div class="payRow"><span>Remaining Balance</span><b style="font-size:24px">'+F(Math.max(0,pkg-total))+'</b></div>'
-+'<div class="card" style="text-align:left"><b>Leads Taken by You</b></div>'
++'<div class="secHead"><i class="fa-solid fa-bullseye"></i>Leads Taken by You</div>'
 +(list.length?list.map(function(j){return '<div class="order"><b>'+j.service+'</b><div>ID: '+leadId(j)+'<br>Date: '+fmtTime(j.acceptedAt||j.created)+'<br>Deducted: '+F(catPrice(j.service))+'</div></div>';}).join('')
 :'<div class="empty"><i class="fa-solid fa-inbox"></i>No leads taken yet.</div>');}
-/* ===== Payment Tab ===== */
 function renderPaymentTab(){if(!me||!$('paymentDetail'))return;
 var list=(me.payments||[]).slice().sort(function(a,b){return (b.date||b.created||0)-(a.date||a.created||0);});
 $('paymentDetail').innerHTML=
@@ -203,14 +211,13 @@ $('paymentDetail').innerHTML=
 +'<div class="payRow"><span>Commission Due</span><b>'+F(comm-(me.commPaid||0))+'</b></div>'
 +'<button onclick="payNow()">Pay Now</button>'
 +'<div class="sub" id="payTabMsg" style="margin-top:14px"></div>'
-+'<div class="card" style="text-align:left"><b>Your Payments</b></div>'
++'<div class="secHead"><i class="fa-solid fa-receipt"></i>Your Payments</div>'
 +(list.length?list.map(function(p){return '<div class="order"><b>'+F(p.amount)+'</b><div>'+esc(p.type||'Payment')+'<br>'+fmtTime(p.date||p.created)+'</div></div>';}).join('')
 :'<div class="empty"><i class="fa-solid fa-receipt"></i>No payments yet.</div>');}
 function payNow(){if(PAYMENT_LINK){window.open(PAYMENT_LINK,'_blank');return;}
 var m=$('payTabMsg')||$('payMsg');
 if(m)m.innerText='Payment link will be available soon. Please contact support.';
 else alert('Payment link will be available soon. Please contact support.');}
-/* ===== Back Button System ===== */
 var backPushed=false;
 function pushBack(){if(backPushed)return;backPushed=true;
 try{history.pushState({q:1},'');}catch(e){}}
@@ -223,7 +230,6 @@ if($('jobBox').style.display==='block'){closeJobPage();if(!native)pushBack();ret
 if($('payBox').style.display==='block'){backHome();if(!native)pushBack();return;}
 if($('homeBox').style.display==='block'&&currentTab!=='tabHome'){
 tab('tabHome',$('nav').children[0]);if(!native)pushBack();return;}
-/* On home page, back closes the app (default behaviour) */
 if(native&&navigator.app&&navigator.app.exitApp)navigator.app.exitApp();}
 function showBlocked(reason){blockedShown=true;online=false;
 localStorage.setItem('q_online','0');stopRing();
@@ -341,7 +347,8 @@ allLeads=[];s.forEach(function(d){var x=d.data();x.id=d.id;allLeads.push(x);});
 allLeads.sort(function(a,b){return (b.created||0)-(a.created||0);});
 jobs=allLeads.filter(function(x){return x.status!=='sent'&&x.status!=='rejected'&&x.status!=='cancelled';});
 calcLead();upd();
-orders();renderJobs();renderLeadsTab();renderPaymentTab();checkLeadPop();});}
+orders();renderJobs();renderLeadsTab();renderPaymentTab();checkLeadPop();
+if(menuKind==='newLeads'&&$('menuPage').style.display==='block')openMenuPage('newLeads');});}
 function setPic(src){$('pic').src=src;$('pic').onclick=null;$('picText').innerText='Profile photo saved';}
 function uploadPic(inp){if(!inp.files[0])return;if(localStorage.getItem('q_pic_'+myMobile))return;
 var r=new FileReader();r.onload=function(e){var im=new Image();im.onload=function(){
@@ -359,9 +366,14 @@ photos[key]=c.toDataURL('image/jpeg',.6);
 var t=$(imgId);t.src=photos[key];t.style.display='block';
 var b=$(btnId);b.className='new camBtn done';b.innerText='✓ '+label+' Photo Done';
 };im.src=e.target.result;};r.readAsDataURL(inp.files[0]);}
-function upd(){var used=jobs.length?jobs.length:(me?(me.leadsUsed||0):0);
+function upd(){
 $('leadBal').innerText=F(lead);$('secDep').innerText=paid?F(me.security):F(0);
-$('leadInfo').innerHTML=(paid?'':'<b>5 Free Trial Leads</b><br>')+'Leads Used: <b>'+used+'</b><br>Lead Balance: '+F(lead);
+var rating=(me&&me.rating)?+me.rating:5;
+if($('ratingVal'))$('ratingVal').innerText=rating.toFixed(1);
+if($('ratingStars')){var full=Math.round(rating),sh='';
+for(var i=1;i<=5;i++)sh+='<span class="'+(i<=full?'':'off')+'">★</span>';
+$('ratingStars').innerHTML=sh;}
+if($('jobsDone'))$('jobsDone').innerText=jobs.filter(function(j){return j.status==='done';}).length;
 $('payBtn').style.display=paid?'none':'inline-block';
 renderLeadsTab();renderPaymentTab();}
 function earn(){$('eTotal').innerText=F(work);$('eComm').innerText=F(comm);
@@ -461,6 +473,7 @@ if(!online&&isTesting()){updateStatusLabel();
 alert('Your account is under testing. Please complete your pending work properly. You can go active after activation.');return;}
 online=!online;updateStatusLabel();
 localStorage.setItem('q_online',online?'1':'0');orders();checkLeadPop();
+if(menuKind==='newLeads')openMenuPage('newLeads');
 if(online){setupPush();checkPerms();}else stopRing();
 if(myMobile)db.collection('partners').doc(myMobile).update({online:online});}
 async function logout(){stopRing();localStorage.removeItem('q_login_mobile');localStorage.setItem('q_online','0');
@@ -589,12 +602,19 @@ $('leadPop').style.display='none';popId=null;stopRing();rejectLead(l.id);};}
 <div><h2 style="font-size:24px">QUIQ Partner</h2><div id="welcome">Welcome, Partner</div></div></div>
 <div><div id="onlineLabel">● Deactive</div>
 <button id="sw" class="switch" onclick="toggleOnline()"><span class="knob"></span></button></div></div>
-<div class="row"><div class="card"><b id="todayJobs">0</b><br>Today's Jobs</div>
-<div class="card"><b id="todayEarn">Rs. 0</b><br>Today's Earnings</div></div>
-<div class="card"><b>My Services</b><div class="catGrid" id="myServ"></div></div>
-<div class="card"><b>My Leads</b><br><br><span id="leadInfo">-</span><br>
+<div class="row" style="margin-top:14px">
+<div class="statCard"><i class="fa-solid fa-briefcase"></i><b id="todayJobs">0</b><span>Today's Jobs</span></div>
+<div class="statCard"><i class="fa-solid fa-wallet"></i><b id="todayEarn">Rs. 0</b><span>Today's Earnings</span></div></div>
+<div class="secHead"><i class="fa-solid fa-screwdriver-wrench"></i>My Services</div>
+<div class="catGrid" id="myServ"></div>
+<div class="ratingCard">
+<div class="stars" id="ratingStars">★★★★★</div>
+<div class="ratingVal" id="ratingVal">5.0</div>
+<div class="rLabel">PARTNER RATING</div>
+<div class="sub" style="margin:8px 0 0">Jobs Completed: <b id="jobsDone" style="color:#fff3d6">0</b></div>
 <button id="payBtn" class="small" onclick="showPay()">Pay Deposit</button></div>
-<div class="card"><b>New Orders</b></div><div id="orderList"></div></div>
+<div class="secHead"><i class="fa-solid fa-bell"></i>New Orders</div>
+<div id="orderList"></div></div>
 <div class="tab" id="tabJobs"><h2>My Jobs</h2>
 <div class="sub">Client details, job progress and payment will appear here</div>
 <input id="jobSearch" placeholder="Search by name or ID..." oninput="renderJobs()">
