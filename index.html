@@ -9,6 +9,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <style>
+ html body .cover{display:none!important}
+html body:has(#loginBox:not([style*="none"])){background:url(login.jpg) top center/72% auto no-repeat,url(bg.jpg) center/cover!important}
+html body #loginBox{top:74%!important}
 html body .cover{background:url(login.jpg) top center/100% auto no-repeat!important}
 [id*="drawer" i],[class*="drawer" i],[id*="side" i],[class*="side" i],[id*="drawer" i] *,[class*="drawer" i] *,[id*="side" i] *,[class*="side" i] *{background:transparent!important;background-color:transparent!important}
 html body:before{content:none!important}
