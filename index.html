@@ -664,5 +664,9 @@ if(!online||!me||isTesting()||isBlocked())return;
 for(var i=0;i<allLeads.length;i++){
 if(allLeads[i].status==='sent'&&!seenLeads[allLeads[i].id])showNativeNotif(allLeads[i]);}
 },2000);
+<style>
+#drawer{background:#fff!important;box-shadow:12px 0 40px rgba(0,0,0,.25)!important;border-right:1px solid #e3e3e3!important}
+#drawerBg{background:rgba(0,0,0,.45)!important}
+</style>
 </script>
 </body></html>
