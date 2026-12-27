@@ -669,4 +669,30 @@ if(allLeads[i].status==='sent'&&!seenLeads[allLeads[i].id])showNativeNotif(allLe
 #drawerBg{background:rgba(0,0,0,.45)!important}
 </style>
 </script>
+  <script>
+notifiedLeads={};saveNotified();
+initNativeNotif=async function(){
+if(!isNative())return;var LN=capPlugin('LocalNotifications');if(!LN)return;
+try{var perm=await LN.checkPermissions();
+if(perm.display!=='granted')perm=await LN.requestPermissions();
+await LN.createChannel({id:'leads2',name:'New Leads',description:'New lead alerts',importance:5,visibility:1,vibration:true,sound:'default'});
+await LN.registerActionTypes({types:[{id:'LEAD',actions:[{id:'accept',title:'Accept Job'},{id:'reject',title:'Reject',destructive:true}]}]});
+if(!window._nl){window._nl=1;
+await LN.addListener('localNotificationActionPerformed',function(e){
+var id=e.notification&&e.notification.extra&&e.notification.extra.leadId;if(!id)return;
+seenLeads[id]=1;localStorage.setItem('q_seen_leads',JSON.stringify(seenLeads));stopRing();
+if(e.actionId==='accept')accept(id);else if(e.actionId==='reject')rejectLead(id);});}
+}catch(e){console.log(e);}};
+showNativeNotif=async function(l){
+var LN=capPlugin('LocalNotifications');if(!LN||notifiedLeads[l.id])return;
+notifiedLeads[l.id]=1;saveNotified();
+var nid=0;for(var i=0;i<l.id.length;i++)nid=(nid*31+l.id.charCodeAt(i))%100000000;
+if(nid===0)nid=1;
+try{await initNativeNotif();
+await LN.schedule({notifications:[{id:nid,title:'New Lead Received!',
+body:l.service+(l.area?' • '+l.area:'')+' • Lead Charge: '+F(leadPrice(l)),
+channelId:'leads2',actionTypeId:'LEAD',extra:{leadId:l.id},
+schedule:{at:new Date(Date.now()+1000)}}]});}catch(e){console.log(e);}};
+setTimeout(function(){initNativeNotif();},2000);
+</script>
 </body></html>
