@@ -37,6 +37,22 @@ jobs:
           PY
       - run: npx cap add android
       - run: |
+          cp google-services.json android/app/google-services.json
+          python3 - << 'PY'
+          import pathlib
+          p=pathlib.Path('android/build.gradle')
+          s=p.read_text()
+          if 'google-services' not in s:
+              s=s.replace("classpath 'com.android.tools.build:gradle", "classpath 'com.google.gms:google-services:4.4.2'\n        classpath 'com.android.tools.build:gradle")
+              p.write_text(s)
+          p=pathlib.Path('android/app/build.gradle')
+          s=p.read_text()
+          if 'com.google.gms.google-services' not in s:
+              s=s+"\napply plugin: 'com.google.gms.google-services'\n"
+              p.write_text(s)
+          print('FIREBASE PLUGIN OK')
+          PY
+      - run: |
           python3 - << 'PY'
           import pathlib
           p=pathlib.Path('android/app/src/main/AndroidManifest.xml')
