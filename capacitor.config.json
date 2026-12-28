@@ -1,5 +1,9 @@
 {
   "appId": "com.quiq.partner",
   "appName": "QUIQ Partner",
-  "webDir": "www"
+  "webDir": "www",
+  "server": {
+    "url": "https://quiq-partner.vercel.app",
+    "cleartext": false
+  }
 }
