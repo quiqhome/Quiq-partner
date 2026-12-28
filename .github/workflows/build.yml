@@ -15,6 +15,7 @@ jobs:
           java-version: 17
       - run: npm install
       - run: npm install @capacitor/local-notifications@^6.0.0
+      - run: npm install @capacitor/push-notifications@^6.0.0
       - run: npm install @capacitor/geolocation@^6.0.0
       - run: |
           mkdir -p www
@@ -27,13 +28,16 @@ jobs:
           s=s.replace("if(isNative())return;\nif(!myMobile",
             "if(isNative())return;\nvar pd=await db.collection('partners').doc(myMobile).get();\nif(pd.exists&&pd.data().nativeApp)return;\nif(!myMobile")
           s=s.replace("listenLeads();setupPush();checkPerms();updateStatusLabel();",
-            "listenLeads();setupPush();checkPerms();updateStatusLabel();\nif(isNative())db.collection('partners').doc(myMobile).update({fcmToken:'',nativeApp:true}).catch(function(){});")
+            "listenLeads();setupPush();checkPerms();updateStatusLabel();\nif(isNative())db.collection('partners').doc(myMobile).update({nativeApp:true}).catch(function(){});")
           s=s.replace("channelId:'leads',",
             "channelId:'leads',smallIcon:'ic_stat_icon',iconColor:'#c9962e',")
           s=s.replace("function listenLeads(){",
             "function listenLeads(){if(window._ll)return;window._ll=1;")
+          push="async function initNativePush(){try{if(window._pn)return;window._pn=1;var PN=capPlugin('PushNotifications');if(!PN||!myMobile)return;var perm=await PN.requestPermissions();if(perm.receive!=='granted')return;await PN.addListener('registration',function(t){db.collection('partners').doc(myMobile).update({fcmToken:t.value,fcmUpdated:Date.now(),nativeApp:true}).catch(function(){});});await PN.addListener('registrationError',function(e){console.log('push err',e);});await PN.register();}catch(e){console.log('push fail',e);}}\n"
+          s=s.replace("async function initNativeNotif(){",
+            push+"async function initNativeNotif(){initNativePush();")
           p.write_text(s)
-          print('patched', 'nativeApp' in s, 'ic_stat_icon' in s, '_ll' in s)
+          print('patched', 'nativeApp' in s, 'ic_stat_icon' in s, '_ll' in s, 'initNativePush' in s)
           PY
       - run: npx cap add android
       - run: |
