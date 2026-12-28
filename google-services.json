@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "661870531462",
+    "project_id": "quiq-partner",
+    "storage_bucket": "quiq-partner.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:661870531462:android:fdb2cb4a783065f4581207",
+        "android_client_info": {
+          "package_name": "co.median.android.jbkqxrw"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAi2jR1rTG-j1sG-GShSnKfW7LEPD3QtPY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:661870531462:android:9268be3f53dd3119581207",
+        "android_client_info": {
+          "package_name": "com.quiq.partner"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAi2jR1rTG-j1sG-GShSnKfW7LEPD3QtPY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
